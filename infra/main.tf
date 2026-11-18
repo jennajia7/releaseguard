@@ -12,6 +12,8 @@ module "network" {
   name_prefix = var.name_prefix
   region      = var.region
   enable_nat  = var.enable_nat
+
+  enable_interface_endpoints = var.enable_interface_endpoints
 }
 
 module "data" {

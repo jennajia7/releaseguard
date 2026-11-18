@@ -20,6 +20,12 @@ variable "enable_nat" {
   default     = true
 }
 
+variable "enable_interface_endpoints" {
+  description = "ECR and CloudWatch Logs interface endpoints, so the SAST worker runs with no NAT and no internet route (decision 010)"
+  type        = bool
+  default     = false
+}
+
 variable "max_scan_minutes" {
   type    = number
   default = 15

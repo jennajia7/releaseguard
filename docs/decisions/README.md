@@ -14,3 +14,4 @@ something. Don't edit an accepted decision; write a new one that supersedes it.
 | 007 | [Semgrep and ZAP, verdict from findings](007-scanners.md) (SAST part superseded by 008) |
 | 008 | [Use the course-provided SAST scanner](008-provided-sast-scanner.md) |
 | 009 | [A GitHub upload triggers the SAST scan through an S3 event](009-upload-triggers-sast.md) |
+| 010 | [SAST-only environments run without a NAT gateway](010-sast-without-nat.md) |

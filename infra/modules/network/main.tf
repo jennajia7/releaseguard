@@ -89,3 +89,32 @@ resource "aws_vpc_endpoint" "gateway" {
   route_table_ids   = [aws_route_table.private.id]
   tags              = { Name = "${var.name_prefix}-${each.key}-endpoint" }
 }
+
+# Interface endpoints: let private workers pull images from ECR and ship logs with no NAT and no internet route.
+# Placed in one subnet to keep cost down; tasks in the other subnet reach them over the VPC's local route.
+resource "aws_security_group" "endpoints" {
+  count       = var.enable_interface_endpoints ? 1 : 0
+  name        = "${var.name_prefix}-endpoints-sg"
+  description = "Interface VPC endpoints: HTTPS from inside the VPC"
+  vpc_id      = aws_vpc.main.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "endpoints_https" {
+  count             = var.enable_interface_endpoints ? 1 : 0
+  security_group_id = aws_security_group.endpoints[0].id
+  cidr_ipv4         = aws_vpc.main.cidr_block
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+}
+
+resource "aws_vpc_endpoint" "interface" {
+  for_each            = var.enable_interface_endpoints ? toset(["ecr.api", "ecr.dkr", "logs"]) : toset([])
+  vpc_id              = aws_vpc.main.id
+  service_name        = "com.amazonaws.${var.region}.${each.key}"
+  vpc_endpoint_type   = "Interface"
+  subnet_ids          = [aws_subnet.private[0].id]
+  security_group_ids  = [aws_security_group.endpoints[0].id]
+  private_dns_enabled = true
+  tags                = { Name = "${var.name_prefix}-${each.key}-endpoint" }
+}

@@ -9,3 +9,7 @@ variable "region" {
 variable "enable_nat" {
   type = bool
 }
+
+variable "enable_interface_endpoints" {
+  type = bool
+}

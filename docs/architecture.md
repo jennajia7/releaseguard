@@ -39,10 +39,12 @@ Failure paths: RunTask keeps failing → DLQ → `ERROR`/`RUNTASK_FAILED`. Worke
 |---|---|---|
 | VPC | `10.0.0.0/16` | |
 | Public subnet A | `10.0.0.0/24` | `0.0.0.0/0 → IGW`, hosts the NAT gateway |
-| Private subnet A / B | `10.0.10.0/24`, `10.0.11.0/24` | `0.0.0.0/0 → NAT` |
+| Private subnet A / B | `10.0.10.0/24`, `10.0.11.0/24` | `0.0.0.0/0 → NAT`, or no default route with interface endpoints |
 
 Workers have no public IP. Their security group has no inbound rules and allows outbound TCP 443 only.
-S3 and DynamoDB are reached through gateway endpoints; ECR, CloudWatch, and the approved test API through NAT.
+S3 and DynamoDB are reached through gateway endpoints. ECR and CloudWatch Logs are reached either through the
+NAT gateway (`enable_nat`, the default and the design for pentest) or, in SAST-only environments, through
+interface endpoints with no internet route at all (`enable_interface_endpoints`, decision 010).
 One NAT gateway keeps cost down; if its AZ fails, workers lose NAT-dependent access.
 
 ## Metrics
