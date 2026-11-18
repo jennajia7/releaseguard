@@ -34,3 +34,9 @@ variable "fail_on" {
     error_message = "fail_on must be HIGH or MEDIUM."
   }
 }
+
+variable "github_token_secret_name" {
+  description = "Secrets Manager secret with the GitHub token for commit statuses (created with the AWS CLI, see README)"
+  type        = string
+  default     = ""
+}

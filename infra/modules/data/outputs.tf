@@ -11,9 +11,9 @@ output "jobs_table_stream_arn" {
 }
 
 output "artifacts_bucket_name" {
-  value = aws_s3_bucket.artifacts.bucket
+  value = module.artifacts_bucket.name
 }
 
 output "artifacts_bucket_arn" {
-  value = aws_s3_bucket.artifacts.arn
+  value = module.artifacts_bucket.arn
 }

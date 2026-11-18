@@ -1,4 +1,4 @@
 output "state_bucket" {
   description = "Put this in infra/backend.hcl"
-  value       = aws_s3_bucket.state.bucket
+  value       = module.state_bucket.name
 }

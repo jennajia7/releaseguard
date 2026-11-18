@@ -1,5 +1,8 @@
-# Submits this commit to ReleaseGuard for a SAST scan.
-# The workflow never holds AWS credentials: it only calls our API (see docs/decisions/006).
+# Uploads this commit's source to ReleaseGuard. The upload itself starts the SAST scan
+# (S3 event -> sourceUploaded Lambda -> SQS -> Fargate), and the result comes back as the
+# "releaseguard/scan" commit status, so this job finishes as soon as the upload succeeds.
+#
+# The workflow never holds AWS credentials: it only calls our API (docs/decisions/006, 009).
 # It is skipped until the repo variable RELEASEGUARD_API_URL and secret RELEASEGUARD_API_KEY are set.
 name: ReleaseGuard scan
 
@@ -12,13 +15,13 @@ permissions:
   contents: read
 
 jobs:
-  submit:
+  upload:
     if: ${{ vars.RELEASEGUARD_API_URL != '' }}
     runs-on: ubuntu-latest
     env:
       API: ${{ vars.RELEASEGUARD_API_URL }}
       API_KEY: ${{ secrets.RELEASEGUARD_API_KEY }}
-      # For pull requests, scan the PR head commit, not the temporary merge commit.
+      # For pull requests, scan the PR head commit (the one branch protection checks), not the merge commit.
       SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
@@ -33,13 +36,7 @@ jobs:
           upload=$(curl -sf -X POST "$API/uploads" -H "x-api-key: $API_KEY" \
             -H "content-type: application/json" \
             -d "{\"repoId\":\"$GITHUB_REPOSITORY\",\"commitSha\":\"$SHA\"}")
-          curl -sf -X PUT --upload-file source.zip "$(echo "$upload" | jq -r .uploadUrl)"
-          echo "SOURCE_KEY=$(echo "$upload" | jq -r .sourceKey)" >> "$GITHUB_ENV"
-
-      - name: Submit scan
-        run: |
-          curl -sf -X POST "$API/scans" -H "x-api-key: $API_KEY" \
-            -H "content-type: application/json" \
-            -d "{\"scanType\":\"SAST\",\"repoId\":\"$GITHUB_REPOSITORY\",\"commitSha\":\"$SHA\",\"sourceKey\":\"$SOURCE_KEY\"}" \
-            | tee response.json
-          echo "Job: $(jq -r .jobId response.json). Result will appear as the 'releaseguard/scan' commit status."
+          curl -sf -X PUT -H "content-type: application/zip" --upload-file source.zip \
+            "$(echo "$upload" | jq -r .uploadUrl)"
+          echo "Uploaded $(echo "$upload" | jq -r .sourceKey)."
+          echo "The result will appear as the 'releaseguard/scan' status on commit $SHA."

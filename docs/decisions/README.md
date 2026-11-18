@@ -11,4 +11,6 @@ something. Don't edit an accepted decision; write a new one that supersedes it.
 | 004 | ["Both" is one job row with two scan sections](004-both-is-one-row.md) |
 | 005 | [Learner Lab: LabRole, one main account, per-account state](005-learner-lab-iam-and-state.md) |
 | 006 | [GitHub Actions calls our API, never AWS](006-github-calls-api-not-aws.md) |
-| 007 | [Semgrep and ZAP, verdict from findings](007-scanners.md) |
+| 007 | [Semgrep and ZAP, verdict from findings](007-scanners.md) (SAST part superseded by 008) |
+| 008 | [Use the course-provided SAST scanner](008-provided-sast-scanner.md) |
+| 009 | [A GitHub upload triggers the SAST scan through an S3 event](009-upload-triggers-sast.md) |

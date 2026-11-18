@@ -1,4 +1,0 @@
-# Used when ReleaseGuard scans its own repo: the fixtures are vulnerable on purpose.
-fixtures/
-backend/test/
-workers/**/test_*.py

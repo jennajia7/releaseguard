@@ -12,12 +12,20 @@ Approved pentest targets for the dashboard dropdown.
 
 ## `POST /uploads`
 
-Returns a presigned S3 PUT URL for a source zip (valid 15 minutes).
+Returns a presigned S3 PUT URL for a source zip (valid 15 minutes). Upload with `content-type: application/zip`.
 
 ```json
-request  { "repoId": "team/api", "commitSha": "a1b2..." }
-200      { "uploadUrl": "https://...", "sourceKey": "source/u_01JD.../source.zip" }
+request  { "repoId": "team/api", "commitSha": "a1b2..." }     // GitHub path
+200      { "uploadUrl": "https://...", "sourceKey": "source/github/team/api/a1b2.../source.zip", "expiresIn": 900 }
+
+request  {}                                                  // web path
+200      { "uploadUrl": "https://...", "sourceKey": "source/web/u_<uuid>/source.zip", "expiresIn": 900 }
 ```
+
+**GitHub path:** uploading to a `source/github/...` key starts a SAST scan by itself (decision 009); no
+`POST /scans` call is needed. **Web path:** upload, then call `POST /scans` with the returned `sourceKey`.
+
+Implemented: `POST /uploads`. The other routes below are not deployed yet.
 
 ## `POST /scans`
 

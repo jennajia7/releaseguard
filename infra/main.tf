@@ -17,6 +17,7 @@ module "network" {
 module "data" {
   source      = "./modules/data"
   name_prefix = var.name_prefix
+  region      = var.region
 }
 
 module "queue" {
@@ -37,7 +38,35 @@ module "compute" {
   fail_on               = var.fail_on
 }
 
+module "functions" {
+  source                   = "./modules/functions"
+  name_prefix              = var.name_prefix
+  backend_dir              = "${path.module}/../backend"
+  lambda_role_arn          = data.aws_iam_role.lab.arn
+  jobs_table_name          = module.data.jobs_table_name
+  jobs_table_stream_arn    = module.data.jobs_table_stream_arn
+  artifacts_bucket_name    = module.data.artifacts_bucket_name
+  artifacts_bucket_arn     = module.data.artifacts_bucket_arn
+  scan_queue_url           = module.queue.scan_queue_url
+  scan_queue_arn           = module.queue.scan_queue_arn
+  dlq_arn                  = module.queue.dlq_arn
+  ecs_cluster_arn          = module.compute.cluster_arn
+  task_definition_arns     = module.compute.task_definition_arns
+  worker_subnet_ids        = module.network.private_subnet_ids
+  worker_security_group_id = module.compute.worker_security_group_id
+  approved_targets_json    = local.approved_targets_json
+  github_token_secret_name = var.github_token_secret_name
+  max_scan_minutes         = var.max_scan_minutes
+}
+
+module "api" {
+  source                      = "./modules/api"
+  name_prefix                 = var.name_prefix
+  create_upload_invoke_arn    = module.functions.create_upload_invoke_arn
+  create_upload_function_name = module.functions.create_upload_function_name
+}
+
 # TODO (see docs/backlog.md):
-# module "api"      - API Gateway, API key + usage plan, API/dispatcher/finalizer Lambdas, EventBridge rules
+# - dashboard routes on the api module (POST /scans, GET /scans, ...)
 # module "frontend" - S3 + CloudFront with Origin Access Control
 # module "notify"   - SNS topic + email subscription

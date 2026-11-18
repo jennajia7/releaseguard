@@ -8,8 +8,8 @@ validated by [report.schema.json](report.schema.json). The scanner's own output 
 {
   "jobId": "j_01JD...",
   "scanType": "SAST",
-  "tool": "semgrep",
-  "toolVersion": "1.x",
+  "tool": "releaseguard-sast",
+  "toolVersion": "1.0.0",
   "repoId": "team/api",
   "commitSha": "a1b2c3...",
   "targetId": null,
@@ -19,19 +19,17 @@ validated by [report.schema.json](report.schema.json). The scanner's own output 
   "verdict": "FAIL",
   "counts": { "HIGH": 2, "MEDIUM": 1, "LOW": 0, "INFO": 3 },
   "findings": [
-    { "ruleId": "python-eval", "severity": "HIGH", "title": "Use of eval()", "location": "app.py:12" }
-  ]
+    { "ruleId": "INSECURE_FUNCTION", "severity": "HIGH", "title": "Usage of eval()", "location": "src/calc.js:12" }
+  ],
+  "suppressed": { "importPath": 3, "weakCipherSubstring": 1 }
 }
 ```
 
 ## Severity mapping
 
-| ReleaseGuard | Semgrep `extra.severity` | ZAP `riskcode` |
-|---|---|---|
-| `HIGH` | `ERROR` | `3` (High) |
-| `MEDIUM` | `WARNING` | `2` (Medium) |
-| `LOW` | `INFO` | `1` (Low) |
-| `INFO` | | `0` (Informational) |
+The provided SAST scanner already reports `HIGH`, `MEDIUM`, `LOW`; they are used as-is with its rule `id` as
+`ruleId` (e.g. `SQL_INJECTION`). Findings dropped by ReleaseGuard's false-positive filters are counted in an extra
+`suppressed` object, e.g. `{ "importPath": 44, "weakCipherSubstring": 23 }` (decision 008).
 
 ## Verdict rule
 

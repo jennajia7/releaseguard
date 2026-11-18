@@ -2,7 +2,7 @@
 
 A cloud security checkpoint: **is this update ready to launch?**
 
-ReleaseGuard runs SAST (Semgrep) and API pentest (OWASP ZAP) scans on every code change, stores the reports, and
+ReleaseGuard runs the course-provided SAST scanner and API pentest tester on every code change, stores the reports, and
 reports a pass/fail status back to the exact GitHub commit under review. Branch protection then blocks merges
 when a scan fails or errors.
 
@@ -12,13 +12,13 @@ CS6620 project. Team: Yiyun Jia, Yuxi Chen, Yang Zhang.
 
 ```
 React (S3 + CloudFront) ──► API Gateway + Lambda ──► DynamoDB (job row)
-GitHub Actions ───────────►        │                     │
+GitHub Actions ─► S3 upload ─► sourceUploaded λ ─────────┤
                                    ▼                     │ stream
                                  SQS ──► Dispatcher λ ──► ECS RunTask
                                   │                        │
                                  DLQ ──► DLQ handler λ     ▼
                                                   Fargate workers (private subnets)
-                                                  SAST: Semgrep   Pentest: ZAP
+                                                  SAST: provided scanner   Pentest: provided tester
                                                            │
                                           reports ──► S3   status ──► DynamoDB
                                                                          │ stream
@@ -35,7 +35,7 @@ More detail: [docs/architecture.md](docs/architecture.md). Decisions and their r
 |---|---|---|
 | `infra/` | Terraform: network, data, queue, compute (+ `bootstrap/` for the state bucket) | Yiyun |
 | `backend/` | Lambda handlers (Node.js) and shared job logic | Yang, Chelsea |
-| `workers/` | Fargate scanner containers (Python wrappers around Semgrep and ZAP) | Shared |
+| `workers/` | Fargate scanner containers; SAST runs the course-provided scanner | Shared |
 | `frontend/` | React dashboard | Chelsea |
 | `fixtures/` | Seeded vulnerable code and the approved test API | Shared |
 | `config/` | Approved pentest targets (single source for backend and workers) | Yiyun |
@@ -47,8 +47,20 @@ More detail: [docs/architecture.md](docs/architecture.md). Decisions and their r
 Prerequisites: Terraform ≥ 1.10, Node.js ≥ 22, Python ≥ 3.12, Docker, AWS CLI with Learner Lab credentials.
 
 ```bash
+(cd backend && npm ci) && (cd workers/sast && npm ci)
 make test            # backend + worker unit tests
 make tf-check        # terraform fmt + validate (no AWS calls)
+make scan-fixture    # run the SAST scanner on the seeded fixture
+```
+
+**Learner Lab credentials.** Put the "AWS CLI" block from the lab page in `~/.aws/credentials` under a profile
+(e.g. `[learnerlab]`) and use it for every AWS and Terraform command. Exported `AWS_ACCESS_KEY_ID` /
+`AWS_SECRET_ACCESS_KEY` variables override profiles, so clear them first:
+
+```bash
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+export AWS_PROFILE=learnerlab AWS_REGION=us-east-1
+aws sts get-caller-identity   # must show your Learner Lab account
 ```
 
 Deploying to your own Learner Lab account (personal sandbox):
@@ -64,9 +76,21 @@ cp terraform.tfvars.example terraform.tfvars  # set name_prefix, e.g. releasegua
 terraform init -backend-config=backend.hcl
 terraform apply
 
-# 3. when you stop working (the NAT gateway bills hourly)
-terraform destroy
+# 3. build and push the SAST worker image (first deploy and after worker changes)
+cd .. && make push-sast
+
+# 4. GitHub commit statuses (optional): store a fine-grained token with "Commit statuses: Read and write"
+aws secretsmanager create-secret --name releaseguard-yourname/github-token --secret-string "$(pbpaste)"
+#    then set github_token_secret_name = "releaseguard-yourname/github-token" in terraform.tfvars and apply,
+#    and in the scanned GitHub repo set variable RELEASEGUARD_API_URL (terraform output api_url)
+#    and secret RELEASEGUARD_API_KEY (terraform output -raw ci_api_key).
+
+# 5. when you stop working (the NAT gateway bills hourly)
+terraform -chdir=infra destroy
 ```
+
+Buckets are created through the AWS CLI (`infra/modules/cli-bucket`) because Learner Lab blocks an S3 call the
+`aws_s3_bucket` resource needs (decision 005).
 
 Only the main-environment owner applies to the main (demo) account. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -84,6 +108,9 @@ Tasks are GitHub Issues on the project board, code reaches `main` only through r
 decisions go in `docs/decisions/`. Details: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
+
+The SAST scanner and its test file come from the course repository
+[aanchan/cs6620](https://github.com/aanchan/cs6620) (`workers/sast/vendor/`, `fixtures/vulnerable-sample/`).
 
 Patterns adapted from (MIT-0):
 [aws-samples/asynchronous-event-processing-api-gateway-sqs-cdk](https://github.com/aws-samples/asynchronous-event-processing-api-gateway-sqs-cdk),

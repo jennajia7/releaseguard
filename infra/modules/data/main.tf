@@ -49,13 +49,15 @@ resource "aws_dynamodb_table" "jobs" {
 }
 
 # Source uploads (source/) and reports (reports/).
-resource "aws_s3_bucket" "artifacts" {
-  bucket        = "${var.name_prefix}-artifacts-${data.aws_caller_identity.current.account_id}"
+module "artifacts_bucket" {
+  source        = "../cli-bucket"
+  name          = "${var.name_prefix}-artifacts-${data.aws_caller_identity.current.account_id}"
+  region        = var.region
   force_destroy = true # Learner Lab environments are torn down often
 }
 
 resource "aws_s3_bucket_public_access_block" "artifacts" {
-  bucket                  = aws_s3_bucket.artifacts.id
+  bucket                  = module.artifacts_bucket.name
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
@@ -63,7 +65,7 @@ resource "aws_s3_bucket_public_access_block" "artifacts" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "artifacts" {
-  bucket = aws_s3_bucket.artifacts.id
+  bucket = module.artifacts_bucket.name
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm = "AES256"
@@ -72,7 +74,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "artifacts" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "artifacts" {
-  bucket = aws_s3_bucket.artifacts.id
+  bucket = module.artifacts_bucket.name
   rule {
     id     = "expire-source-uploads"
     status = "Enabled"
@@ -87,7 +89,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "artifacts" {
 
 # Browsers upload source zips and download reports through presigned URLs.
 resource "aws_s3_bucket_cors_configuration" "artifacts" {
-  bucket = aws_s3_bucket.artifacts.id
+  bucket = module.artifacts_bucket.name
   cors_rule {
     allowed_methods = ["GET", "PUT"]
     allowed_origins = var.cors_allowed_origins

@@ -17,19 +17,21 @@ provider "aws" {
 
 data "aws_caller_identity" "current" {}
 
-resource "aws_s3_bucket" "state" {
-  bucket = "${var.name_prefix}-tfstate-${data.aws_caller_identity.current.account_id}"
+module "state_bucket" {
+  source = "../modules/cli-bucket"
+  name   = "${var.name_prefix}-tfstate-${data.aws_caller_identity.current.account_id}"
+  region = var.region
 }
 
 resource "aws_s3_bucket_versioning" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket = module.state_bucket.name
   versioning_configuration {
     status = "Enabled"
   }
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket = module.state_bucket.name
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm = "AES256"
@@ -38,7 +40,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
 }
 
 resource "aws_s3_bucket_public_access_block" "state" {
-  bucket                  = aws_s3_bucket.state.id
+  bucket                  = module.state_bucket.name
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true

@@ -21,7 +21,7 @@ Source list for GitHub Issues. Owners follow the progress-slide split; reassign 
 
 ## Milestone: Web scans work end to end
 
-- [ ] SAST worker: download source, run Semgrep, upload report, update job (shared)
+- [x] SAST worker: download source, run the provided scanner, upload report, update job (Yang)
 - [ ] Pentest worker: re-check target, block redirects, run ZAP, upload report, update job (shared)
 - [ ] Seeded vulnerable fixture + expected findings list (shared)
 - [ ] Deploy the controlled test API with an OpenAPI spec (shared)

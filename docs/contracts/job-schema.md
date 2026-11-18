@@ -27,7 +27,10 @@ One row per submitted scan request. A "Both" request is **one row** with two sca
 | `sastVerdict` / `pentestVerdict` | S | per-scan verdict | worker |
 | `sastReportKey` / `pentestReportKey` | S | `reports/<jobId>/sast.json` | worker |
 | `sastCounts` / `pentestCounts` | M | `{HIGH: 2, MEDIUM: 1, LOW: 0, INFO: 3}` | worker |
+| `<scan>TaskArn` | S | ECS task ARN | dispatcher |
+| `trigger` | S | `github` or `web` | API, sourceUploaded |
 | `errorReason` | S | see below | whoever sets `ERROR` |
+| `errorMessage` | S | first 500 chars of the error | whoever sets `ERROR` |
 | `createdAt` | S | ISO 8601 UTC | API |
 | `<scan>DispatchedAt`, `<scan>StartedAt`, `<scan>FinishedAt` | S | ISO 8601 UTC | dispatcher, worker |
 | `finalizedAt` | S | ISO 8601 UTC (end of end-to-end latency) | finalizer |

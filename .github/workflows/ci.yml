@@ -16,8 +16,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
+      - run: npm ci && npm test
         working-directory: backend
+
+  sast-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The worker imports backend/src/shared, which needs the backend's dependencies.
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci && npm test
+        working-directory: workers/sast
 
   workers:
     runs-on: ubuntu-latest

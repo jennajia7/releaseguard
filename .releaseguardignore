@@ -1,0 +1,5 @@
+# Paths ReleaseGuard's SAST scan skips when it scans this repository.
+fixtures/                 # vulnerable on purpose
+workers/sast/vendor/      # course-provided scanner; its rule regexes match themselves
+backend/test/
+workers/sast/test/

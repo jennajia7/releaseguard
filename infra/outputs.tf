@@ -41,3 +41,17 @@ output "task_definition_arns" {
 output "ecr_repository_urls" {
   value = module.compute.ecr_repository_urls
 }
+
+output "api_url" {
+  value = module.api.api_url
+}
+
+output "ci_api_key" {
+  description = "terraform output -raw ci_api_key"
+  value       = module.api.ci_api_key
+  sensitive   = true
+}
+
+output "function_names" {
+  value = module.functions.function_names
+}
