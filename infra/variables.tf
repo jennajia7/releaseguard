@@ -1,0 +1,36 @@
+variable "region" {
+  type    = string
+  default = "us-east-1"
+}
+
+variable "name_prefix" {
+  description = "Prefix for every resource name, e.g. releaseguard (main) or releaseguard-yang (sandbox)"
+  type        = string
+}
+
+variable "lab_role_name" {
+  description = "Existing IAM role used by all Lambdas and ECS tasks (Learner Lab cannot create roles)"
+  type        = string
+  default     = "LabRole"
+}
+
+variable "enable_nat" {
+  description = "NAT gateway for worker egress. Bills hourly; workers cannot pull images or reach the test API without it."
+  type        = bool
+  default     = true
+}
+
+variable "max_scan_minutes" {
+  type    = number
+  default = 15
+}
+
+variable "fail_on" {
+  description = "Lowest severity that makes a scan FAIL: HIGH or MEDIUM"
+  type        = string
+  default     = "HIGH"
+  validation {
+    condition     = contains(["HIGH", "MEDIUM"], var.fail_on)
+    error_message = "fail_on must be HIGH or MEDIUM."
+  }
+}

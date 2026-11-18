@@ -1,0 +1,13 @@
+{
+  "name": "releaseguard-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ReleaseGuard Lambda handlers. AWS SDK v3 is provided by the Lambda Node.js runtime.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,14 @@
+# Decision records
+
+One short file per team decision: **Context / Decision / Reason**. Add the next number when the team settles
+something. Don't edit an accepted decision; write a new one that supersedes it.
+
+| # | Decision |
+|---|---|
+| 001 | [Serverless frontend and backend instead of two EC2 instances](001-serverless-frontend-backend.md) |
+| 002 | [SQS queue and dispatcher Lambda in front of Fargate](002-sqs-dispatcher.md) |
+| 003 | [Separate `status` from `verdict`](003-status-vs-verdict.md) |
+| 004 | ["Both" is one job row with two scan sections](004-both-is-one-row.md) |
+| 005 | [Learner Lab: LabRole, one main account, per-account state](005-learner-lab-iam-and-state.md) |
+| 006 | [GitHub Actions calls our API, never AWS](006-github-calls-api-not-aws.md) |
+| 007 | [Semgrep and ZAP, verdict from findings](007-scanners.md) |

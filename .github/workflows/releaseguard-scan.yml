@@ -1,0 +1,45 @@
+# Submits this commit to ReleaseGuard for a SAST scan.
+# The workflow never holds AWS credentials: it only calls our API (see docs/decisions/006).
+# It is skipped until the repo variable RELEASEGUARD_API_URL and secret RELEASEGUARD_API_KEY are set.
+name: ReleaseGuard scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    if: ${{ vars.RELEASEGUARD_API_URL != '' }}
+    runs-on: ubuntu-latest
+    env:
+      API: ${{ vars.RELEASEGUARD_API_URL }}
+      API_KEY: ${{ secrets.RELEASEGUARD_API_KEY }}
+      # For pull requests, scan the PR head commit, not the temporary merge commit.
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Package source
+        run: git archive --format=zip -o source.zip HEAD
+
+      - name: Upload source
+        run: |
+          upload=$(curl -sf -X POST "$API/uploads" -H "x-api-key: $API_KEY" \
+            -H "content-type: application/json" \
+            -d "{\"repoId\":\"$GITHUB_REPOSITORY\",\"commitSha\":\"$SHA\"}")
+          curl -sf -X PUT --upload-file source.zip "$(echo "$upload" | jq -r .uploadUrl)"
+          echo "SOURCE_KEY=$(echo "$upload" | jq -r .sourceKey)" >> "$GITHUB_ENV"
+
+      - name: Submit scan
+        run: |
+          curl -sf -X POST "$API/scans" -H "x-api-key: $API_KEY" \
+            -H "content-type: application/json" \
+            -d "{\"scanType\":\"SAST\",\"repoId\":\"$GITHUB_REPOSITORY\",\"commitSha\":\"$SHA\",\"sourceKey\":\"$SOURCE_KEY\"}" \
+            | tee response.json
+          echo "Job: $(jq -r .jobId response.json). Result will appear as the 'releaseguard/scan' commit status."

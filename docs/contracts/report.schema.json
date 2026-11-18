@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReleaseGuard scan report",
+  "type": "object",
+  "required": ["jobId", "scanType", "tool", "startedAt", "finishedAt", "durationMs", "verdict", "counts", "findings"],
+  "properties": {
+    "jobId": { "type": "string" },
+    "scanType": { "enum": ["SAST", "PENTEST"] },
+    "tool": { "type": "string" },
+    "toolVersion": { "type": ["string", "null"] },
+    "repoId": { "type": ["string", "null"] },
+    "commitSha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+    "targetId": { "type": ["string", "null"] },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "finishedAt": { "type": "string", "format": "date-time" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "verdict": { "enum": ["PASS", "WARNING", "FAIL"] },
+    "counts": {
+      "type": "object",
+      "required": ["HIGH", "MEDIUM", "LOW", "INFO"],
+      "properties": {
+        "HIGH": { "type": "integer", "minimum": 0 },
+        "MEDIUM": { "type": "integer", "minimum": 0 },
+        "LOW": { "type": "integer", "minimum": 0 },
+        "INFO": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ruleId", "severity", "title"],
+        "properties": {
+          "ruleId": { "type": "string" },
+          "severity": { "enum": ["HIGH", "MEDIUM", "LOW", "INFO"] },
+          "title": { "type": "string" },
+          "location": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

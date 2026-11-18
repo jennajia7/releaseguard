@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (git-ignored).
+name_prefix = "releaseguard-yourname" # use "releaseguard" only in the main account
+region      = "us-east-1"
+# enable_nat     = false   # save money while you only work on data/queue resources
+# fail_on        = "HIGH"
