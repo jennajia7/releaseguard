@@ -1,0 +1,16 @@
+{
+  "name": "releaseguard-test-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The team's controlled, deliberately vulnerable test API, deployed on Lambda + API Gateway",
+  "type": "module",
+  "main": "lambda.js",
+  "scripts": {
+    "local": "node local.js",
+    "package": "rm -f ../../out/test-api.zip && mkdir -p ../../out && zip -qr ../../out/test-api.zip app.js lambda.js package.json node_modules"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "serverless-http": "^3.2.0"
+  }
+}
