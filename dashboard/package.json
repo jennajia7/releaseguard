@@ -1,0 +1,20 @@
+{
+  "name": "releaseguard-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ReleaseGuard pentest dashboard: pick an approved target, start a scan, watch status, read the report",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}

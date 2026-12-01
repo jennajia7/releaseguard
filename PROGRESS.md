@@ -1,6 +1,6 @@
 # ReleaseGuard — Pentest slice progress (Yiyun)
 
-Last updated: 2026-11-18
+Last updated: 2026-12-01
 
 ## Deployed in AWS (us-east-1, account 679661514199)
 
@@ -14,6 +14,15 @@ Last updated: 2026-11-18
 | Reports bucket (private, encrypted) | `rg-reports-679661514199` |
 | Worker logs | `/ecs/rg-pentest-worker` |
 | Alert topic + Lambda | `rg-pentest-alerts`, `rg-pentest-alert` (S3 trigger on `reports/*pentest.json`) |
+| Scan API (Lambda + HTTPS API Gateway) | `rg-scan-api`, https://vlypiik02a.execute-api.us-east-1.amazonaws.com (`GET /targets`, `POST /scans`, `GET /scans`, `GET /scans/{jobId}`; CORS limited to the dashboard URL) |
+| Dashboard (React) | **https://xdtq0npi0b.execute-api.us-east-1.amazonaws.com**, files in private bucket `rg-dashboard-679661514199`, served by Lambda `rg-dashboard-site` |
+
+Dashboard hosting note: the design says S3 + CloudFront, but this Learner Lab account cannot use CloudFront
+(no `cloudfront:CreateDistribution` / OAC / OAI permissions). The bucket stays fully private and an HTTPS
+API Gateway + Lambda serves the files instead. In a normal account, swap in CloudFront + Origin Access Control.
+
+Redeploy after code changes: `scripts/deploy-dashboard.sh`. Local demo mode (sample data, no AWS):
+`cd dashboard && npm run dev`.
 
 Verified on Fargate: `demo-api-user` scanned (4 FAIL, 1 WARNING, 1 PASS, report in S3); `evil-site` rejected (exit 2).
 
@@ -27,5 +36,11 @@ Verified on Fargate: `demo-api-user` scanned (4 FAIL, 1 WARNING, 1 PASS, report 
 ## Still to do for Milestone 1
 
 - [x] Confirm the alert email arrives (job-20261118-171811: alert_sent, 4 FAIL / 1 WARNING)
-- [ ] React dashboard on S3 + CloudFront (dropdown, polling, sample job JSON)
-- [ ] Rehearse and record the video (`Jia_Yiyun_VideoMilestone.mp4`)
+- [x] Rehearse and record the video (`Jia_Yiyun_VideoMilestone.mp4`)
+
+## Final project
+
+- [x] React dashboard: dropdown, start scan, live status, report, history, backend allowlist check (2026-12-01)
+- [ ] Switch the dashboard to Yang's job API + DynamoDB when ready (same request/response shapes)
+- [ ] Optional: move the worker into the team Terraform VPC (private subnets + NAT)
+- [ ] Final presentation demo (Dec 9)
