@@ -28,3 +28,20 @@ export function toGithubState(status, verdict) {
   if (status === STATUS.ERROR || status === STATUS.TIMED_OUT) return 'error';
   return 'pending';
 }
+
+// SNS alert for a finalized job, or null. Only pentest FAIL/WARNING alerts: it means a live target misbehaves.
+export function alertFor(job) {
+  const verdict = job.pentestVerdict;
+  if (job.pentestStatus !== STATUS.COMPLETED || (verdict !== VERDICT.FAIL && verdict !== VERDICT.WARNING)) return null;
+  const counts = job.pentestCounts ?? {};
+  return {
+    subject: `ReleaseGuard: pentest ${verdict} (${job.jobId})`.slice(0, 100),
+    message: [
+      `Job: ${job.jobId}`,
+      `Target: ${job.targetId ?? 'unknown'}`,
+      ...(job.commitSha ? [`Commit: ${job.repoId}@${job.commitSha}`] : []),
+      `Verdict: ${verdict} (${counts.HIGH ?? 0} high, ${counts.MEDIUM ?? 0} medium)`,
+      ...(job.pentestReportKey ? [`Report: ${job.pentestReportKey}`] : []),
+    ].join('\n'),
+  };
+}

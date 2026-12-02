@@ -40,8 +40,17 @@ resource "aws_lambda_permission" "uploads" {
 
 resource "aws_api_gateway_deployment" "main" {
   rest_api_id = aws_api_gateway_rest_api.main.id
+  # Hash only the settings we write. Hashing whole resources pulled in attributes AWS fills in after
+  # apply, so every plan wanted a new deployment even when nothing changed.
   triggers = {
-    redeploy = sha1(jsonencode([aws_api_gateway_method.uploads_post, aws_api_gateway_integration.uploads_post]))
+    redeploy = sha1(jsonencode([
+      aws_api_gateway_resource.uploads.path_part,
+      aws_api_gateway_method.uploads_post.http_method,
+      aws_api_gateway_method.uploads_post.authorization,
+      aws_api_gateway_method.uploads_post.api_key_required,
+      aws_api_gateway_integration.uploads_post.type,
+      aws_api_gateway_integration.uploads_post.uri,
+    ]))
   }
   lifecycle {
     create_before_destroy = true

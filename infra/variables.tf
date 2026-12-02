@@ -46,3 +46,9 @@ variable "github_token_secret_name" {
   type        = string
   default     = ""
 }
+
+variable "alert_email" {
+  description = "Email for pentest FAIL/WARNING alerts (confirm the subscription email after apply). Empty: no subscriber."
+  type        = string
+  default     = ""
+}

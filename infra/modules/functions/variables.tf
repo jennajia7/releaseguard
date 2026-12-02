@@ -64,6 +64,11 @@ variable "github_token_secret_name" {
   type        = string
 }
 
+variable "alert_topic_arn" {
+  description = "SNS topic the finalizer publishes pentest FAIL/WARNING alerts to"
+  type        = string
+}
+
 variable "max_scan_minutes" {
   type = number
 }

@@ -55,3 +55,7 @@ output "ci_api_key" {
 output "function_names" {
   value = module.functions.function_names
 }
+
+output "alert_topic_arn" {
+  value = module.notify.topic_arn
+}
