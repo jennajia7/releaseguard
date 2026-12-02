@@ -11,6 +11,13 @@ const TASK_DEFINITIONS = {
   [SCAN_TYPES.PENTEST]: () => process.env.PENTEST_TASK_DEFINITION,
 };
 
+// Each scan type has its own security group: SAST may reach AWS endpoints only, pentest may also reach the
+// approved target over HTTPS (decision 011).
+const SECURITY_GROUPS = {
+  [SCAN_TYPES.SAST]: () => process.env.SAST_SECURITY_GROUP,
+  [SCAN_TYPES.PENTEST]: () => process.env.PENTEST_SECURITY_GROUP,
+};
+
 export async function handle(event, deps) {
   const table = process.env.JOBS_TABLE;
 
@@ -40,7 +47,7 @@ export async function handle(event, deps) {
       networkConfiguration: {
         awsvpcConfiguration: {
           subnets: process.env.WORKER_SUBNETS.split(','),
-          securityGroups: [process.env.WORKER_SECURITY_GROUP],
+          securityGroups: [SECURITY_GROUPS[msg.scanType]()],
           assignPublicIp: 'DISABLED',
         },
       },

@@ -4,10 +4,10 @@ resource "aws_sns_topic" "alerts" {
   name = "${var.name_prefix}-alerts"
 }
 
-# The address gets a "Confirm subscription" email; nothing is delivered until someone clicks it.
+# Each address gets a "Confirm subscription" email; nothing is delivered to it until someone clicks the link.
 resource "aws_sns_topic_subscription" "email" {
-  count     = var.alert_email == "" ? 0 : 1
+  for_each  = toset(var.alert_emails)
   topic_arn = aws_sns_topic.alerts.arn
   protocol  = "email"
-  endpoint  = var.alert_email
+  endpoint  = each.value
 }

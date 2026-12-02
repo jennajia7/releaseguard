@@ -32,14 +32,19 @@ jobs:
       - run: npm ci && npm test
         working-directory: workers/sast
 
+  # Pentest worker (the job keeps its old name "workers" in case a branch rule requires that check).
   workers:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-      - run: python -m unittest discover -s workers -p "test_*.py"
+          node-version: 22
+      # The worker imports backend/src/shared, which needs the backend's dependencies.
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci && npm test
+        working-directory: workers/pentest
 
   terraform:
     runs-on: ubuntu-latest

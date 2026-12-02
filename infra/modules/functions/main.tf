@@ -14,11 +14,17 @@ locals {
     APPROVED_TARGETS = var.approved_targets_json
   }
 
-  functions = {
-    createUpload = {
-      timeout = 10
-      env     = {}
-    }
+  # API handlers (one per route group; see modules/api).
+  api_functions = {
+    createUpload = { timeout = 10, env = {} }
+    createScan   = { timeout = 10, env = { SCAN_QUEUE_URL = var.scan_queue_url } }
+    listTargets  = { timeout = 10, env = {} }
+    getScan      = { timeout = 10, env = {} }
+    listScans    = { timeout = 10, env = {} }
+    getReport    = { timeout = 10, env = {} }
+  }
+
+  functions = merge(local.api_functions, {
     sourceUploaded = {
       timeout = 30
       env     = { SCAN_QUEUE_URL = var.scan_queue_url }
@@ -30,7 +36,8 @@ locals {
         SAST_TASK_DEFINITION    = var.task_definition_arns["sast"]
         PENTEST_TASK_DEFINITION = var.task_definition_arns["pentest"]
         WORKER_SUBNETS          = join(",", var.worker_subnet_ids)
-        WORKER_SECURITY_GROUP   = var.worker_security_group_id
+        SAST_SECURITY_GROUP     = var.worker_security_group_ids["sast"]
+        PENTEST_SECURITY_GROUP  = var.worker_security_group_ids["pentest"]
       }
     }
     dlqHandler = {
@@ -39,7 +46,7 @@ locals {
     }
     finalizer = {
       timeout = 30
-      env     = { GITHUB_TOKEN_SECRET = var.github_token_secret_name, ALERT_TOPIC_ARN = var.alert_topic_arn }
+      env     = { GITHUB_TOKEN_SECRET = var.github_token_secret_name, ALERT_TOPIC_ARN = var.alert_topic_arn, DASHBOARD_URL = var.dashboard_url }
     }
     taskStateChange = {
       timeout = 30
@@ -49,7 +56,7 @@ locals {
       timeout = 60
       env     = { ECS_CLUSTER = var.ecs_cluster_arn, MAX_SCAN_MINUTES = tostring(var.max_scan_minutes) }
     }
-  }
+  })
 }
 
 resource "aws_cloudwatch_log_group" "fn" {

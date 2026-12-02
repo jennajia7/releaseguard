@@ -51,8 +51,9 @@ variable "worker_subnet_ids" {
   type = list(string)
 }
 
-variable "worker_security_group_id" {
-  type = string
+variable "worker_security_group_ids" {
+  description = "Security group per worker: { sast = ..., pentest = ... }"
+  type        = map(string)
 }
 
 variable "approved_targets_json" {
@@ -71,4 +72,9 @@ variable "alert_topic_arn" {
 
 variable "max_scan_minutes" {
   type = number
+}
+
+variable "dashboard_url" {
+  description = "Dashboard URL for links in alert emails"
+  type        = string
 }

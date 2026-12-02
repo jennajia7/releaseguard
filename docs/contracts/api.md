@@ -1,6 +1,8 @@
 # HTTP API (API Gateway + Lambda)
 
-All routes require the header `x-api-key`. Bodies are JSON. Errors return `{ "error": "<message>" }`.
+All routes require the header `x-api-key` (a missing or wrong key gets API Gateway's `403 {"message":"Forbidden"}`).
+Bodies are JSON. Errors return `{ "error": "<message>" }`. Every route answers CORS preflight (`OPTIONS`) for the
+dashboard. All routes below are deployed (`infra/modules/api`).
 
 ## `GET /targets`
 
@@ -25,8 +27,6 @@ request  {}                                                  // web path
 **GitHub path:** uploading to a `source/github/...` key starts a SAST scan by itself (decision 009); no
 `POST /scans` call is needed. **Web path:** upload, then call `POST /scans` with the returned `sourceKey`.
 
-Implemented: `POST /uploads`. The other routes below are not deployed yet.
-
 ## `POST /scans`
 
 Creates a job and queues one message per scan type.
@@ -46,21 +46,33 @@ request  {
 The backend checks `targetId` against the approved list (first check; the pentest worker checks again).
 Unapproved targets never create a job.
 
+Web scans have `trigger: "web"`; use `repoId: "web"` when the upload has no repository.
+
 ## `GET /scans/{jobId}`
 
-The job row (see [job-schema.md](job-schema.md)), without internal fields.
+The job row (see [job-schema.md](job-schema.md)) without internal fields (`<scan>TaskArn`). `404` if unknown.
 
-## `GET /scans?repoId=team/api&limit=20`
+## `GET /scans?repoId=team/api&limit=20&nextToken=...`
 
-Repository history, newest first (GSI `repo-history`).
+Repository history, newest first (GSI `repo-history`). `limit` is 1-100 (default 20). Pass the returned
+`nextToken` to get the next page; it is `null` on the last page.
+
+```json
+200 { "items": [ { "jobId": "j_...", "status": "COMPLETED", ... } ], "nextToken": "eyJ..." | null }
+400 { "error": "repoId is required" }
+```
 
 ## `GET /commits/{sha}`
 
-All jobs for one commit (GSI `commit-history`).
+All jobs for one commit (GSI `commit-history`), newest first, same shape as above with `nextToken: null`.
+`400` unless `sha` is a full 40-character SHA.
 
-## `GET /scans/{jobId}/report?scan=SAST`
+## `GET /scans/{jobId}/report?scan=SAST|PENTEST`
+
+`scan` may be left out when the job has one scan type; a `BOTH` job must name one.
 
 ```json
 200 { "url": "https://...presigned GET...", "expiresIn": 900 }
-404 { "error": "report not available" }
+400 { "error": "scan must be one of SAST, PENTEST" }
+404 { "error": "report not available" }        // scan not finished, or it ended in ERROR
 ```

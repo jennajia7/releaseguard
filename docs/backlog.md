@@ -15,19 +15,19 @@ Source list for GitHub Issues. Owners follow the progress-slide split; reassign 
 - [ ] Network module applied and verified: private workers, NAT, gateway endpoints (Yiyun)
 - [ ] Data module: jobs table with GSIs and stream, artifacts bucket (Yiyun)
 - [ ] Queue and compute modules: SQS + DLQ, ECR, ECS cluster, task definitions (Yiyun, Yang)
-- [ ] API module: API Gateway, API key + usage plan, Lambda functions, permissions (Chelsea)
-- [ ] Frontend module: S3 + CloudFront with Origin Access Control (Chelsea)
+- [x] API module: API Gateway, API keys + usage plans, Lambda functions, permissions, CORS
+- [x] Site module: private S3 + site Lambda (no CloudFront in Learner Lab, decision 012)
 - [ ] Notify module: SNS topic + email subscription (Yang)
 
 ## Milestone: Web scans work end to end
 
 - [x] SAST worker: download source, run the provided scanner, upload report, update job (Yang)
-- [ ] Pentest worker: re-check target, block redirects, run ZAP, upload report, update job (shared)
-- [ ] Seeded vulnerable fixture + expected findings list (shared)
-- [ ] Deploy the controlled test API with an OpenAPI spec (shared)
-- [ ] API handlers: targets, uploads, scans, job detail, history, commit lookup, report URL (Chelsea)
-- [ ] Dispatcher Lambda (Yang)
-- [ ] React dashboard: submit, job list with polling, history, report download (Chelsea)
+- [x] Pentest worker: re-check target, block redirects, run the provided tester, upload report, update job (decision 011)
+- [x] Seeded vulnerable fixture + expected findings list (`fixtures/vulnerable-sample`, `fixtures/test-api/README.md`)
+- [x] Deploy the controlled test API (`infra/modules/target`)
+- [x] API handlers: targets, uploads, scans, job detail, history, commit lookup, report URL
+- [x] Dispatcher Lambda
+- [x] React dashboard: submit (SAST / pentest / both), job polling, history, reports
 
 ## Milestone: GitHub and failure handling
 

@@ -6,7 +6,7 @@ Fargate containers started by the dispatcher, one task per scan. Contracts:
 | Worker | Tool | Status |
 |---|---|---|
 | `sast/` | Course-provided `scanner.js` (`sast/vendor/`, unchanged) + ReleaseGuard extensions (`sast/src/`) | Deployed and tested end to end |
-| `pentest/` | Should use the course-provided `tester.js` (decision 008); current stub is ZAP-based | TODO |
+| `pentest/` | Course-provided `tester.js` (`pentest/vendor/`, redirects disabled) + ReleaseGuard worker (`pentest/src/`) | Deployed and tested end to end (decision 011) |
 
 ## SAST worker
 
@@ -21,6 +21,24 @@ Fargate containers started by the dispatcher, one task per scan. Contracts:
 ```bash
 make scan-fixture     # local scan of fixtures/vulnerable-sample, no AWS or Docker
 make push-sast        # build for linux/amd64 and push to this environment's ECR
+```
+
+## Pentest worker
+
+1. Moves the scan `DISPATCHED → RUNNING`.
+2. Looks `TARGET_ID` up in `APPROVED_TARGETS` again (the API checked first) and requires the scan URL
+   (`baseUrl` + `scanPath`) to be https on the target's own host; otherwise `ERROR` / `TARGET_NOT_APPROVED`
+   before any request is sent.
+3. Runs the provided tester's six checks with a time limit of `MAX_SCAN_MINUTES - 1`. The tester never follows
+   redirects, so a target cannot bounce it to another host.
+4. Normalizes the results (`FAIL` keeps the check's severity, `WARNING` is capped at `MEDIUM`, an errored check is
+   `INFO`), writes `reports/<jobId>/pentest.json` and `pentest-raw.json`, moves the scan to `COMPLETED`.
+5. If every check errored the target was unreachable: `ERROR` / `SCANNER_ERROR`, never a `PASS`.
+
+```bash
+make pentest-local    # start the test API on localhost and scan it, no AWS or Docker
+make push-pentest     # build for linux/amd64 and push to this environment's ECR
+scripts/demo-pentest.sh   # POST /scans PENTEST on a deployed stack and follow the job
 ```
 
 Repositories scanned by ReleaseGuard can add a `.releaseguardignore` at their root: one path prefix per line,

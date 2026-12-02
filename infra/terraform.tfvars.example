@@ -1,8 +1,10 @@
 # Copy to terraform.tfvars (git-ignored).
 name_prefix = "releaseguard-yourname" # use "releaseguard" only in the main account
 region      = "us-east-1"
-# SAST only: no NAT, workers reach ECR and CloudWatch Logs through interface endpoints (decision 010)
-# enable_nat                 = false
-# enable_interface_endpoints = true
+# Full pipeline (decision 011): NAT for the pentest worker, interface endpoints so the SAST worker never needs it.
+enable_nat                 = true
+enable_interface_endpoints = true
+# SAST only, cheaper (decision 010): enable_nat = false; pentest scans then end in ERROR.
 # fail_on        = "HIGH"
-# alert_email    = "you@northeastern.edu" # pentest FAIL/WARNING alerts; confirm the subscription email after apply
+# Pentest FAIL/WARNING alerts. Each address gets a confirmation email after apply and must click it.
+# alert_emails   = ["you@northeastern.edu", "teammate@northeastern.edu"]

@@ -23,7 +23,7 @@ async function notifyGithub(deps, job) {
 }
 
 async function sendAlert(deps, job) {
-  const alert = alertFor(job);
+  const alert = alertFor(job, { dashboardUrl: process.env.DASHBOARD_URL });
   if (!alert || !process.env.ALERT_TOPIC_ARN) return;
   await deps.sns.send(new PublishCommand({ TopicArn: process.env.ALERT_TOPIC_ARN, Subject: alert.subject, Message: alert.message }));
   log('info', 'alert sent', { jobId: job.jobId, verdict: job.pentestVerdict });
