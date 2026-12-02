@@ -68,6 +68,18 @@ module "api" {
   create_upload_function_name = module.functions.create_upload_function_name
 }
 
+module "monitoring" {
+  source                 = "./modules/monitoring"
+  name_prefix            = var.name_prefix
+  region                 = var.region
+  cluster_name           = module.compute.cluster_name
+  worker_log_group_names = module.compute.worker_log_group_names
+  function_names         = module.functions.function_names
+  scan_queue_name        = module.queue.scan_queue_name
+  dlq_name               = module.queue.dlq_name
+  alarm_topic_arn        = var.alarm_topic_arn
+}
+
 # TODO (see docs/backlog.md):
 # - dashboard routes on the api module (POST /scans, GET /scans, ...)
 # module "frontend" - S3 + CloudFront with Origin Access Control
