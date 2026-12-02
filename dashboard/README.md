@@ -1,7 +1,7 @@
 # Dashboard (React + Vite)
 
 Start a SAST scan (upload a .zip), a pentest of an approved target, or both; follow the job; read the
-reports; browse history by repository. API contract: [`docs/contracts/api.md`](../docs/contracts/api.md).
+reports; see the history of scans started from the dashboard (`repoId` `web`; GitHub scans open by `?job=` link). API contract: [`docs/contracts/api.md`](../docs/contracts/api.md).
 
 ```bash
 npm ci

@@ -7,6 +7,8 @@ const TERMINAL = ['COMPLETED', 'ERROR', 'TIMED_OUT'];
 const STEPS = ['QUEUED', 'DISPATCHED', 'RUNNING', 'COMPLETED'];
 const STEP_LABELS = { QUEUED: 'Queued', DISPATCHED: 'Starting container', RUNNING: 'Scanning', COMPLETED: 'Report ready' };
 const SEVERITIES = ['HIGH', 'MEDIUM', 'LOW', 'INFO'];
+// Dashboard scans belong to no repository; the contract's repoId for them is "web" (docs/contracts/job-schema.md).
+const WEB_REPO = 'web';
 const SCAN_LABELS = { SAST: 'Code scan (SAST)', PENTEST: 'API pentest' };
 const ERROR_TEXT = {
   RUNTASK_FAILED: 'the scan container could not be started',
@@ -45,7 +47,6 @@ function Badge({ value }) {
 
 function NewScan({ targets, onCreated }) {
   const [scanType, setScanType] = useState('PENTEST');
-  const [repoId, setRepoId] = useState('web');
   const [targetId, setTargetId] = useState('');
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState('');
@@ -69,10 +70,10 @@ function NewScan({ targets, onCreated }) {
       }
       setBusy('Starting…');
       const body = overrideTarget
-        ? { scanType: 'PENTEST', repoId: repoId || 'web', targetId: overrideTarget }
-        : { scanType, repoId: repoId || 'web', sourceKey, targetId: needsTarget ? targetId : undefined };
+        ? { scanType: 'PENTEST', repoId: WEB_REPO, targetId: overrideTarget }
+        : { scanType, repoId: WEB_REPO, sourceKey, targetId: needsTarget ? targetId : undefined };
       const { jobId } = await createScan(body);
-      onCreated(jobId, body.repoId);
+      onCreated(jobId);
     } catch (err) {
       setError(err.status === 400 ? `Refused by the API: ${err.message}` : err.message);
     } finally {
@@ -98,11 +99,6 @@ function NewScan({ targets, onCreated }) {
           </button>
         ))}
       </div>
-
-      <label className="field">
-        <span>Repository</span>
-        <input value={repoId} onChange={(e) => setRepoId(e.target.value.trim())} placeholder="web" disabled={Boolean(busy)} />
-      </label>
 
       {needsSource && (
         <label className="field">
@@ -138,24 +134,23 @@ function NewScan({ targets, onCreated }) {
 
 // ---- history --------------------------------------------------------------------------------------------------
 
-function History({ repoId, onRepoChange, refreshKey, activeJobId, onOpen }) {
+// Scans started from the dashboard, newest first. GitHub-triggered scans are filed under their repository and
+// are opened by link (?job=<jobId>) instead.
+function History({ refreshKey, activeJobId, onOpen }) {
   const [items, setItems] = useState([]);
   const [nextToken, setNextToken] = useState(null);
   const [error, setError] = useState('');
-  const [draft, setDraft] = useState(repoId);
-
-  useEffect(() => setDraft(repoId), [repoId]);
 
   const load = useCallback(async (token) => {
     setError('');
     try {
-      const page = await listScans(repoId, token);
+      const page = await listScans(WEB_REPO, token);
       setItems((prev) => (token ? [...prev, ...page.items] : page.items));
       setNextToken(page.nextToken);
     } catch (err) {
       setError(`Could not load history: ${err.message}`);
     }
-  }, [repoId]);
+  }, []);
 
   useEffect(() => {
     load(null);
@@ -163,16 +158,10 @@ function History({ repoId, onRepoChange, refreshKey, activeJobId, onOpen }) {
 
   return (
     <section className="card">
-      <div className="row space">
-        <h2>History</h2>
-        <form className="row" onSubmit={(e) => { e.preventDefault(); onRepoChange(draft || 'web'); }}>
-          <input className="compact" value={draft} onChange={(e) => setDraft(e.target.value.trim())} aria-label="Repository" />
-          <button type="submit">Show</button>
-        </form>
-      </div>
+      <h2>History</h2>
 
       {error && <p className="error">{error}</p>}
-      {!error && items.length === 0 && <p className="muted">No scans for {repoId} yet.</p>}
+      {!error && items.length === 0 && <p className="muted">No scans yet.</p>}
 
       <ul className="history">
         {items.map((job) => (
@@ -378,7 +367,6 @@ export default function App() {
   const [targets, setTargets] = useState([]);
   const [error, setError] = useState('');
   const [jobId, setJobId] = useState(jobFromUrl);
-  const [repoId, setRepoId] = useState('web');
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -409,13 +397,12 @@ export default function App() {
         <div className="column">
           <NewScan
             targets={targets}
-            onCreated={(id, repo) => {
-              setRepoId(repo);
+            onCreated={(id) => {
               open(id);
               refreshHistory();
             }}
           />
-          <History repoId={repoId} onRepoChange={setRepoId} refreshKey={refreshKey} activeJobId={jobId} onOpen={open} />
+          <History refreshKey={refreshKey} activeJobId={jobId} onOpen={open} />
         </div>
 
         <div className="column wide">
