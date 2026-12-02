@@ -55,3 +55,7 @@ output "ci_api_key" {
 output "function_names" {
   value = module.functions.function_names
 }
+
+output "monitoring_dashboard_url" {
+  value = module.monitoring.dashboard_url
+}

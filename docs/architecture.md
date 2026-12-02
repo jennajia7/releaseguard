@@ -51,3 +51,15 @@ One NAT gateway keeps cost down; if its AZ fails, workers lose NAT-dependent acc
 
 End-to-end latency = `finalizedAt − createdAt`, split into queue wait (`DispatchedAt − createdAt`), Fargate
 startup (`StartedAt − DispatchedAt`), and scan time (`FinishedAt − StartedAt`).
+
+## Monitoring
+
+`infra/modules/monitoring` builds one CloudWatch dashboard (`<name_prefix>-pipeline`, URL in
+`terraform output monitoring_dashboard_url`) from metrics and logs the other modules already produce:
+scan queue and DLQ depth, Fargate task count and CPU/memory (Container Insights), end-to-end latency
+(the `EndToEndLatency` EMF metric), Lambda errors and invocations, and Logs Insights tables of recent errors and
+worker activity.
+
+Alarms: DLQ not empty, oldest queued scan older than 10 minutes, any Lambda error, any worker error
+(a metric filter on worker logs matching `level = "error"` or `event = "ERROR"`). They notify
+`alarm_topic_arn` once the notify module provides an SNS topic; until then they only change state in the console.

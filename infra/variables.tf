@@ -46,3 +46,9 @@ variable "github_token_secret_name" {
   type        = string
   default     = ""
 }
+
+variable "alarm_topic_arn" {
+  description = "SNS topic that CloudWatch alarms notify (the notify module's topic once it exists). Empty: no notifications."
+  type        = string
+  default     = ""
+}
