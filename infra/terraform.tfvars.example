@@ -5,3 +5,4 @@ region      = "us-east-1"
 # enable_nat                 = false
 # enable_interface_endpoints = true
 # fail_on        = "HIGH"
+# alert_email    = "you@northeastern.edu" # pentest FAIL/WARNING alerts; confirm the subscription email after apply

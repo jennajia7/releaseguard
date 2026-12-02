@@ -119,6 +119,24 @@ test('finalizer sets the overall result once all scans finish, then posts it', a
   assert.match(gh.posts[0].body.description, /2 high/);
 });
 
+test('finalizer sends one SNS alert when a pentest finishes with problems', async () => {
+  process.env.ALERT_TOPIC_ARN = 'arn:aws:sns:us-east-1:123456789012:alerts';
+  try {
+    const sns = fakeClient();
+    const done = { ...baseJob, scanTypes: ['PENTEST'], targetId: 'team-test-api', pentestStatus: 'COMPLETED', pentestVerdict: 'WARNING' };
+    const finalized = { ...done, status: 'COMPLETED', verdict: 'WARNING', finalizedAt: '2026-11-18T10:01:00.000Z' };
+    await finalizer({ Records: [streamRecord('MODIFY', finalized, done)] }, { ddb: fakeClient(), secrets: fakeClient(() => ({ SecretString: 'token' })), sns, fetch: fakeGithub().fetch });
+    assert.equal(sns.calls.length, 1);
+    assert.equal(sns.calls[0].input.TopicArn, process.env.ALERT_TOPIC_ARN);
+    assert.match(sns.calls[0].input.Subject, /pentest WARNING/);
+
+    await finalizer({ Records: [streamRecord('MODIFY', { ...finalized, verdict: 'WARNING' }, finalized)] }, { ddb: fakeClient(), secrets: fakeClient(() => ({ SecretString: 'token' })), sns, fetch: fakeGithub().fetch });
+    assert.equal(sns.calls.length, 1, 'later stream records do not alert again');
+  } finally {
+    delete process.env.ALERT_TOPIC_ARN;
+  }
+});
+
 test('finalizer does not finalize twice', async () => {
   const ddb = fakeClient(() => { throw conditionalFailure(); });
   const done = { ...baseJob, status: 'QUEUED', sastStatus: 'ERROR' };

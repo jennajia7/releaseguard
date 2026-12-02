@@ -39,7 +39,7 @@ locals {
     }
     finalizer = {
       timeout = 30
-      env     = { GITHUB_TOKEN_SECRET = var.github_token_secret_name }
+      env     = { GITHUB_TOKEN_SECRET = var.github_token_secret_name, ALERT_TOPIC_ARN = var.alert_topic_arn }
     }
     taskStateChange = {
       timeout = 30

@@ -40,6 +40,12 @@ module "compute" {
   fail_on               = var.fail_on
 }
 
+module "notify" {
+  source      = "./modules/notify"
+  name_prefix = var.name_prefix
+  alert_email = var.alert_email
+}
+
 module "functions" {
   source                   = "./modules/functions"
   name_prefix              = var.name_prefix
@@ -58,6 +64,7 @@ module "functions" {
   worker_security_group_id = module.compute.worker_security_group_id
   approved_targets_json    = local.approved_targets_json
   github_token_secret_name = var.github_token_secret_name
+  alert_topic_arn          = module.notify.topic_arn
   max_scan_minutes         = var.max_scan_minutes
 }
 
@@ -83,4 +90,3 @@ module "monitoring" {
 # TODO (see docs/backlog.md):
 # - dashboard routes on the api module (POST /scans, GET /scans, ...)
 # module "frontend" - S3 + CloudFront with Origin Access Control
-# module "notify"   - SNS topic + email subscription

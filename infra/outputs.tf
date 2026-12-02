@@ -56,6 +56,10 @@ output "function_names" {
   value = module.functions.function_names
 }
 
+output "alert_topic_arn" {
+  value = module.notify.topic_arn
+}
+
 output "monitoring_dashboard_url" {
   value = module.monitoring.dashboard_url
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { finalizeJob, toGithubState } from '../src/shared/finalize.js';
+import { alertFor, finalizeJob, toGithubState } from '../src/shared/finalize.js';
 
 const both = (fields) => ({ scanTypes: ['SAST', 'PENTEST'], ...fields });
 
@@ -35,4 +35,15 @@ test('GitHub state mapping never reports a system problem as a pass', () => {
   assert.equal(toGithubState('COMPLETED', 'FAIL'), 'failure');
   assert.equal(toGithubState('ERROR'), 'error');
   assert.equal(toGithubState('TIMED_OUT'), 'error');
+});
+
+test('alerts only on a completed pentest that found problems', () => {
+  const pentest = { jobId: 'j1', targetId: 'team-test-api', pentestStatus: 'COMPLETED', pentestCounts: { HIGH: 1, MEDIUM: 2, LOW: 0, INFO: 0 } };
+  const alert = alertFor({ ...pentest, pentestVerdict: 'FAIL' });
+  assert.equal(alert.subject, 'ReleaseGuard: pentest FAIL (j1)');
+  assert.match(alert.message, /1 high, 2 medium/);
+  assert.ok(alertFor({ ...pentest, pentestVerdict: 'WARNING' }));
+  assert.equal(alertFor({ ...pentest, pentestVerdict: 'PASS' }), null);
+  assert.equal(alertFor({ ...pentest, pentestStatus: 'ERROR' }), null);
+  assert.equal(alertFor({ jobId: 'j2', sastStatus: 'COMPLETED', sastVerdict: 'FAIL' }), null, 'SAST failures block the merge instead');
 });
