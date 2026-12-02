@@ -38,6 +38,18 @@ function setJobInUrl(jobId) {
   window.history.replaceState(null, '', url);
 }
 
+// What the job-level badge shows. The overall status only changes when the finalizer closes the job, so while
+// it is open: RUNNING once any scan has left the queue, QUEUED before that.
+function overallBadge(job) {
+  if (job.status === 'COMPLETED') return job.verdict;
+  if (TERMINAL.includes(job.status)) return job.status;
+  const started = (job.scanTypes ?? []).some((scan) => {
+    const status = job[`${scan.toLowerCase()}Status`];
+    return status && status !== 'QUEUED';
+  });
+  return started ? 'RUNNING' : 'QUEUED';
+}
+
 function Badge({ value }) {
   if (!value) return null;
   return <span className={`badge badge-${value.toLowerCase()}`}>{value.replace('_', ' ')}</span>;
@@ -167,7 +179,7 @@ function History({ refreshKey, activeJobId, onOpen }) {
         {items.map((job) => (
           <li key={job.jobId}>
             <button className={`history-item ${job.jobId === activeJobId ? 'active' : ''}`} onClick={() => onOpen(job.jobId)}>
-              <Badge value={job.status === 'COMPLETED' ? job.verdict : job.status} />
+              <Badge value={overallBadge(job)} />
               <span className="history-target">{job.scanTypes.join(' + ')}{job.targetId ? ` · ${job.targetId}` : ''}</span>
               <span className="muted history-time">{formatTime(job.createdAt)}</span>
             </button>
@@ -281,7 +293,9 @@ function Report({ report }) {
   );
 }
 
-function Job({ jobId, onFinished }) {
+// Polls the job until it is closed. onChange runs whenever the job-level badge changes (QUEUED -> RUNNING -> verdict),
+// so the history list can show the same state.
+function Job({ jobId, onChange }) {
   const [job, setJob] = useState(null);
   const [reports, setReports] = useState({});
   const [error, setError] = useState('');
@@ -294,12 +308,16 @@ function Job({ jobId, onFinished }) {
     setReports({});
     setError('');
     loaded.current = new Set();
+    let lastBadge = null;
 
     async function poll() {
       try {
         const row = await getScan(jobId);
         if (cancelled) return;
         setJob(row);
+        const badge = overallBadge(row);
+        if (lastBadge !== null && badge !== lastBadge) onChange?.();
+        lastBadge = badge;
 
         for (const scan of row.scanTypes) {
           const prefix = scan.toLowerCase();
@@ -310,10 +328,7 @@ function Job({ jobId, onFinished }) {
               .catch((err) => !cancelled && setError(`Could not load the ${scan} report: ${err.message}`));
           }
         }
-        if (TERMINAL.includes(row.status)) {
-          onFinished?.();
-          return;
-        }
+        if (TERMINAL.includes(row.status)) return;
       } catch (err) {
         if (cancelled) return;
         setError(err.message);
@@ -327,7 +342,7 @@ function Job({ jobId, onFinished }) {
       cancelled = true;
       clearTimeout(timer.current);
     };
-  }, [jobId, onFinished]);
+  }, [jobId, onChange]);
 
   if (!job) {
     return (
@@ -344,7 +359,7 @@ function Job({ jobId, onFinished }) {
       <section className="card">
         <div className="row space">
           <h2>Scan {job.jobId}</h2>
-          <Badge value={job.status === 'COMPLETED' ? job.verdict : job.status} />
+          <Badge value={overallBadge(job)} />
         </div>
         <p className="muted">
           {job.repoId}
@@ -407,7 +422,7 @@ export default function App() {
 
         <div className="column wide">
           {jobId ? (
-            <Job jobId={jobId} onFinished={refreshHistory} />
+            <Job jobId={jobId} onChange={refreshHistory} />
           ) : (
             <section className="card empty">
               <p className="muted">Start a scan or open one from the history to see its progress and report.</p>
