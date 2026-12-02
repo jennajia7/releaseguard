@@ -1,0 +1,9 @@
+# Reviewers requested automatically for each area.
+# TODO: replace the placeholders with Yiyun's and Chelsea's GitHub usernames, then uncomment.
+
+# /infra/                @YIYUN_GITHUB
+# /config/               @YIYUN_GITHUB
+# /frontend/             @CHELSEA_GITHUB
+# /backend/              @Yang-Zhang1994 @CHELSEA_GITHUB
+# /.github/workflows/    @Yang-Zhang1994
+# /docs/contracts/       @Yang-Zhang1994 @YIYUN_GITHUB @CHELSEA_GITHUB

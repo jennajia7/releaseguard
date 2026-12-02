@@ -1,0 +1,8 @@
+[
+  {
+    "id": "team-test-api",
+    "name": "Team test API (controlled)",
+    "baseUrl": "https://test-api.example.invalid",
+    "openapiPath": "/openapi.json"
+  }
+]
