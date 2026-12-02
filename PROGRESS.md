@@ -1,5 +1,10 @@
 # ReleaseGuard — Pentest slice progress (Yiyun)
 
+> **Historical (milestone 1).** This slice is now part of the Terraform pipeline (decision 011): the worker is
+> `workers/pentest/src/worker.js`, the target is `infra/modules/target`, and scans start with `POST /scans`
+> (`scripts/demo-pentest.sh`). The `rg-*` resources below were built by hand in one account and are not managed
+> by Terraform.
+
 Last updated: 2026-12-01
 
 ## Deployed in AWS (us-east-1, account 679661514199)

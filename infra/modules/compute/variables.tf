@@ -34,3 +34,16 @@ variable "max_scan_minutes" {
 variable "fail_on" {
   type = string
 }
+
+variable "vpc_cidr" {
+  type = string
+}
+
+variable "gateway_prefix_list_ids" {
+  type = list(string)
+}
+
+variable "sast_endpoints_only" {
+  description = "Limit SAST worker egress to VPC endpoints (requires interface endpoints)"
+  type        = bool
+}

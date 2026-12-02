@@ -10,7 +10,8 @@ import { conditionalFailure, fakeClient } from './fakes.js';
 const sha = 'c'.repeat(40);
 Object.assign(process.env, {
   JOBS_TABLE: 'jobs', SCAN_QUEUE_URL: 'q', ECS_CLUSTER: 'c', SAST_TASK_DEFINITION: 'td',
-  WORKER_SUBNETS: 's1,s2', WORKER_SECURITY_GROUP: 'sg', GITHUB_TOKEN_SECRET: 'gh-token',
+  WORKER_SUBNETS: 's1,s2', SAST_SECURITY_GROUP: 'sg-sast', PENTEST_SECURITY_GROUP: 'sg-pentest',
+  PENTEST_TASK_DEFINITION: 'td-pentest', GITHUB_TOKEN_SECRET: 'gh-token',
 });
 
 const s3Record = (key, sequencer = '001') => ({
@@ -49,6 +50,7 @@ test('dispatcher starts a private Fargate task and marks the scan DISPATCHED', a
   const run = ecs.calls[0].input;
   assert.equal(run.networkConfiguration.awsvpcConfiguration.assignPublicIp, 'DISABLED');
   assert.deepEqual(run.networkConfiguration.awsvpcConfiguration.subnets, ['s1', 's2']);
+  assert.deepEqual(run.networkConfiguration.awsvpcConfiguration.securityGroups, ['sg-sast']);
   assert.equal(run.clientToken, 'j1-sast');
   assert.equal(ddb.calls[1].input.ExpressionAttributeValues[':to'], 'DISPATCHED');
 });

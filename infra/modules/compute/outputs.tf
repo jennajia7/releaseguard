@@ -2,8 +2,8 @@ output "cluster_arn" {
   value = aws_ecs_cluster.main.arn
 }
 
-output "worker_security_group_id" {
-  value = aws_security_group.worker.id
+output "worker_security_group_ids" {
+  value = { for k, sg in aws_security_group.worker : k => sg.id }
 }
 
 output "task_definition_arns" {

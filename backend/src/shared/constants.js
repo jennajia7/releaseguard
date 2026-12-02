@@ -1,5 +1,5 @@
 // Shared vocabulary for job rows, SQS messages, and reports. See docs/contracts/job-schema.md.
-// Keep in sync with workers/common/report.py.
+// The workers import this file directly, so there is nothing else to keep in sync.
 
 export const SCAN_TYPES = Object.freeze({ SAST: 'SAST', PENTEST: 'PENTEST' });
 

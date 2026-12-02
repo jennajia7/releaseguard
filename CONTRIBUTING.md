@@ -38,6 +38,6 @@ When the team settles a question, add `docs/decisions/NNN-short-title.md` with *
 ## Code style
 
 - Backend: Node.js 22, ES modules, no runtime dependencies beyond the AWS SDK v3 bundled in Lambda.
-- Workers: Python 3.12, standard library + `boto3`.
-- Job states, verdicts, and error reasons come from `backend/src/shared/constants.js` and
-  `workers/common/report.py`; never hardcode the strings elsewhere.
+- Workers: Node.js 22 containers that import `backend/src/shared` directly (build context is the repo root).
+- Job states, verdicts, and error reasons come from `backend/src/shared/constants.js`; never hardcode the
+  strings elsewhere.

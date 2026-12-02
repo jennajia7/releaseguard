@@ -22,11 +22,11 @@ Source list for GitHub Issues. Owners follow the progress-slide split; reassign 
 ## Milestone: Web scans work end to end
 
 - [x] SAST worker: download source, run the provided scanner, upload report, update job (Yang)
-- [ ] Pentest worker: re-check target, block redirects, run ZAP, upload report, update job (shared)
-- [ ] Seeded vulnerable fixture + expected findings list (shared)
-- [ ] Deploy the controlled test API with an OpenAPI spec (shared)
-- [ ] API handlers: targets, uploads, scans, job detail, history, commit lookup, report URL (Chelsea)
-- [ ] Dispatcher Lambda (Yang)
+- [x] Pentest worker: re-check target, block redirects, run the provided tester, upload report, update job (decision 011)
+- [x] Seeded vulnerable fixture + expected findings list (`fixtures/vulnerable-sample`, `fixtures/test-api/README.md`)
+- [x] Deploy the controlled test API (`infra/modules/target`)
+- [x] API handlers: targets, uploads, scans, job detail, history, commit lookup, report URL
+- [x] Dispatcher Lambda
 - [ ] React dashboard: submit, job list with polling, history, report download (Chelsea)
 
 ## Milestone: GitHub and failure handling

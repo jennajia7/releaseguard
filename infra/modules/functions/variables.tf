@@ -51,8 +51,9 @@ variable "worker_subnet_ids" {
   type = list(string)
 }
 
-variable "worker_security_group_id" {
-  type = string
+variable "worker_security_group_ids" {
+  description = "Security group per worker: { sast = ..., pentest = ... }"
+  type        = map(string)
 }
 
 variable "approved_targets_json" {

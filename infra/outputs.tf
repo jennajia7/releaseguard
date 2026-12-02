@@ -30,8 +30,8 @@ output "ecs_cluster_arn" {
   value = module.compute.cluster_arn
 }
 
-output "worker_security_group_id" {
-  value = module.compute.worker_security_group_id
+output "worker_security_group_ids" {
+  value = module.compute.worker_security_group_ids
 }
 
 output "task_definition_arns" {
@@ -62,4 +62,9 @@ output "alert_topic_arn" {
 
 output "monitoring_dashboard_url" {
   value = module.monitoring.dashboard_url
+}
+
+output "test_api_url" {
+  description = "The deployed test API (approved pentest target team-test-api)"
+  value       = module.target.url
 }
