@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored).
+name_prefix = "releaseguard-yourname" # use "releaseguard" only in the main account
+region      = "us-east-1"
+# SAST only: no NAT, workers reach ECR and CloudWatch Logs through interface endpoints (decision 010)
+# enable_nat                 = false
+# enable_interface_endpoints = true
+# fail_on        = "HIGH"
+# alert_email    = "you@northeastern.edu" # pentest FAIL/WARNING alerts; confirm the subscription email after apply

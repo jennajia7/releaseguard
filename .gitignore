@@ -1,6 +1,28 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.build/
+terraform.tfvars
+backend.hcl
+
+# Node
 node_modules/
-out/
 dist/
-.env
 *.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local scan output
+out/
+
+# Secrets and OS
+.env
+*.pem
 .DS_Store
