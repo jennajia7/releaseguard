@@ -175,12 +175,13 @@ resource "aws_cloudwatch_dashboard" "main" {
           view   = "timeSeries"
           stat   = "Average"
           period = 60
-          metrics = flatten([
-            for k, _ in var.worker_log_group_names : [
-              ["ECS/ContainerInsights", "CpuUtilized", "ClusterName", var.cluster_name, "TaskDefinitionFamily", "${var.name_prefix}-${k}-worker", { label = "${k} CPU units" }],
-              ["ECS/ContainerInsights", "MemoryUtilized", "ClusterName", var.cluster_name, "TaskDefinitionFamily", "${var.name_prefix}-${k}-worker", { label = "${k} memory MiB", yAxis = "right" }],
-            ]
-          ])
+          # concat, not flatten: flatten is recursive and would also split each metric row into strings.
+          metrics = concat(
+            [for k, _ in var.worker_log_group_names :
+            ["ECS/ContainerInsights", "CpuUtilized", "ClusterName", var.cluster_name, "TaskDefinitionFamily", "${var.name_prefix}-${k}-worker", { label = "${k} CPU units" }]],
+            [for k, _ in var.worker_log_group_names :
+            ["ECS/ContainerInsights", "MemoryUtilized", "ClusterName", var.cluster_name, "TaskDefinitionFamily", "${var.name_prefix}-${k}-worker", { label = "${k} memory MiB", yAxis = "right" }]],
+          )
         }
       },
 
