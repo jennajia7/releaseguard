@@ -15,8 +15,8 @@ Source list for GitHub Issues. Owners follow the progress-slide split; reassign 
 - [ ] Network module applied and verified: private workers, NAT, gateway endpoints (Yiyun)
 - [ ] Data module: jobs table with GSIs and stream, artifacts bucket (Yiyun)
 - [ ] Queue and compute modules: SQS + DLQ, ECR, ECS cluster, task definitions (Yiyun, Yang)
-- [ ] API module: API Gateway, API key + usage plan, Lambda functions, permissions (Chelsea)
-- [ ] Frontend module: S3 + CloudFront with Origin Access Control (Chelsea)
+- [x] API module: API Gateway, API keys + usage plans, Lambda functions, permissions, CORS
+- [x] Site module: private S3 + site Lambda (no CloudFront in Learner Lab, decision 012)
 - [ ] Notify module: SNS topic + email subscription (Yang)
 
 ## Milestone: Web scans work end to end
@@ -27,7 +27,7 @@ Source list for GitHub Issues. Owners follow the progress-slide split; reassign 
 - [x] Deploy the controlled test API (`infra/modules/target`)
 - [x] API handlers: targets, uploads, scans, job detail, history, commit lookup, report URL
 - [x] Dispatcher Lambda
-- [ ] React dashboard: submit, job list with polling, history, report download (Chelsea)
+- [x] React dashboard: submit (SAST / pentest / both), job polling, history, reports
 
 ## Milestone: GitHub and failure handling
 

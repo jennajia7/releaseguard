@@ -1,8 +1,14 @@
 [
   {
     "id": "team-test-api",
-    "name": "Team test API (controlled)",
+    "name": "Team test API: user list (/api/users)",
     "baseUrl": "terraform:test_api",
     "scanPath": "/api/users"
+  },
+  {
+    "id": "team-test-api-user",
+    "name": "Team test API: user lookup (/api/user?id=1)",
+    "baseUrl": "terraform:test_api",
+    "scanPath": "/api/user?id=1"
   }
 ]

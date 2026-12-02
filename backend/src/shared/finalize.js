@@ -30,7 +30,8 @@ export function toGithubState(status, verdict) {
 }
 
 // SNS alert for a finalized job, or null. Only pentest FAIL/WARNING alerts: it means a live target misbehaves.
-export function alertFor(job) {
+// With dashboardUrl the message links straight to the job's page (dashboard ?job=<jobId>).
+export function alertFor(job, { dashboardUrl } = {}) {
   const verdict = job.pentestVerdict;
   if (job.pentestStatus !== STATUS.COMPLETED || (verdict !== VERDICT.FAIL && verdict !== VERDICT.WARNING)) return null;
   const counts = job.pentestCounts ?? {};
@@ -41,7 +42,8 @@ export function alertFor(job) {
       `Target: ${job.targetId ?? 'unknown'}`,
       ...(job.commitSha ? [`Commit: ${job.repoId}@${job.commitSha}`] : []),
       `Verdict: ${verdict} (${counts.HIGH ?? 0} high, ${counts.MEDIUM ?? 0} medium)`,
-      ...(job.pentestReportKey ? [`Report: ${job.pentestReportKey}`] : []),
+      ...(dashboardUrl ? [`Open the report: ${dashboardUrl.replace(/\/$/, '')}/?job=${encodeURIComponent(job.jobId)}`] : []),
+      ...(job.pentestReportKey ? [`Report file: ${job.pentestReportKey}`] : []),
     ].join('\n'),
   };
 }

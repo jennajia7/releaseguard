@@ -1,146 +1,139 @@
-// Talks to the ReleaseGuard scan API. The API address is read at runtime from
-// /config.json, so the same build works locally and on S3 + CloudFront.
+// Client for the ReleaseGuard API (docs/contracts/api.md).
 //
-// If config.json has no apiBase, the dashboard runs in demo mode with a saved
-// sample report, which is handy for local development or a backup demo.
+// The API base is read at runtime from /config.json. Deployed, it is "/api": the dashboard site Lambda proxies
+// those calls to the REST API and adds the API key, so the browser never holds a key (decision 012).
+// With no apiBase the dashboard runs in demo mode on saved sample reports (local development, backup demo).
 
-let config = null;
+let configPromise = null;
 
-async function loadConfig() {
-  if (config) {
-    return config;
-  }
-
-  try {
-    const response = await fetch('/config.json', { cache: 'no-store' });
-
-    config = await response.json();
-  } catch {
-    config = { apiBase: '' };
-  }
-
-  return config;
+function loadConfig() {
+  configPromise ??= fetch('/config.json', { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : {}))
+    .catch(() => ({}))
+    .then((cfg) => ({ apiBase: (cfg.apiBase ?? '').replace(/\/$/, '') }));
+  return configPromise;
 }
 
 export async function isDemoMode() {
-  const { apiBase } = await loadConfig();
+  return !(await loadConfig()).apiBase;
+}
 
-  return !apiBase;
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
 }
 
 async function request(path, options = {}) {
   const { apiBase } = await loadConfig();
-  const response = await fetch(`${apiBase.replace(/\/$/, '')}${path}`, {
+  const res = await fetch(`${apiBase}${path}`, {
     ...options,
-    headers: { 'content-type': 'application/json', ...(options.headers || {}) },
+    headers: { 'content-type': 'application/json', ...options.headers },
   });
-
-  const body = await response.json().catch(() => {
-    return {};
-  });
-
-  if (!response.ok) {
-    const error = new Error(body.error || `Request failed (${response.status})`);
-
-    error.status = response.status;
-    throw error;
-  }
-
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(body.error ?? body.message ?? `Request failed (${res.status})`, res.status);
   return body;
 }
 
-// ---- demo mode ---------------------------------------------------------------
+// ---- demo mode: jobs advance on a timer and finish with the saved sample reports ------------------------------
 
-const demoJobs = {};
-
-async function demoReport(jobId, targetId) {
-  const response = await fetch('/sample-report.json');
-  const report = await response.json();
-
-  return { ...report, jobId, targetId };
-}
+const demoJobs = new Map();
+const DEMO_STEPS = [['QUEUED', 0], ['DISPATCHED', 2], ['RUNNING', 6], ['COMPLETED', 9]];
 
 function demoStatus(job) {
   const seconds = (Date.now() - job.started) / 1000;
-
-  if (seconds < 4) {
-    return 'PENDING';
-  }
-
-  if (seconds < 8) {
-    return 'RUNNING';
-  }
-
-  return 'COMPLETED';
+  return DEMO_STEPS.filter(([, at]) => seconds >= at).pop()[0];
 }
 
-// ---- public API --------------------------------------------------------------
-
-export async function getTargets() {
-  if (await isDemoMode()) {
-    return ['demo-api', 'demo-api-user'];
-  }
-
-  const body = await request('/targets');
-
-  return body.targets;
+async function demoSample(scan) {
+  return (await fetch(`/sample-${scan.toLowerCase()}.json`)).json();
 }
 
-export async function startScan(targetId) {
-  if (await isDemoMode()) {
-    if (!['demo-api', 'demo-api-user'].includes(targetId)) {
-      const error = new Error(`Target "${targetId}" is not on the approved list`);
-
-      error.status = 403;
-      throw error;
+async function demoRow(job) {
+  const status = demoStatus(job);
+  const row = { ...job.row, status: status === 'COMPLETED' ? 'COMPLETED' : 'QUEUED' };
+  for (const scan of job.row.scanTypes) {
+    const prefix = scan.toLowerCase();
+    row[`${prefix}Status`] = status;
+    if (status === 'COMPLETED') {
+      const report = await demoSample(scan);
+      row[`${prefix}Verdict`] = report.verdict;
+      row[`${prefix}Counts`] = report.counts;
+      row[`${prefix}ReportKey`] = `reports/${job.row.jobId}/${prefix}.json`;
     }
-
-    const jobId = `job-demo-${Date.now()}`;
-
-    demoJobs[jobId] = { targetId, started: Date.now() };
-
-    return { jobId, targetId, status: 'PENDING' };
   }
-
-  return request('/scans', { method: 'POST', body: JSON.stringify({ targetId }) });
+  if (status === 'COMPLETED') {
+    const order = ['PASS', 'WARNING', 'FAIL'];
+    row.verdict = job.row.scanTypes.map((s) => row[`${s.toLowerCase()}Verdict`]).sort((a, b) => order.indexOf(b) - order.indexOf(a))[0];
+    row.finalizedAt = new Date(job.started + 9000).toISOString();
+  }
+  return row;
 }
 
-export async function getScan(jobId) {
-  if (await isDemoMode()) {
-    const job = demoJobs[jobId];
+const demo = {
+  getTargets: async () => [{ id: 'team-test-api', name: 'Team test API (controlled)' }],
+  uploadSource: async () => `source/web/u_demo-${Date.now()}/source.zip`,
+  createScan: async (body) => {
+    if (body.targetId && body.targetId !== 'team-test-api') throw new ApiError('targetId is not an approved target', 400);
+    const scanTypes = body.scanType === 'BOTH' ? ['SAST', 'PENTEST'] : [body.scanType];
+    const jobId = `j_demo${Date.now().toString(16)}`;
+    demoJobs.set(jobId, {
+      started: Date.now(),
+      row: { jobId, repoId: body.repoId, scanTypes, targetId: body.targetId, trigger: 'web', createdAt: new Date().toISOString() },
+    });
+    return { jobId, status: 'QUEUED' };
+  },
+  getScan: async (jobId) => {
+    const job = demoJobs.get(jobId);
+    if (!job) throw new ApiError('job not found', 404);
+    return demoRow(job);
+  },
+  listScans: async (repoId) => {
+    const rows = await Promise.all([...demoJobs.values()].filter((j) => j.row.repoId === repoId).map(demoRow));
+    return { items: rows.reverse(), nextToken: null };
+  },
+  getReport: async (jobId, scan) => ({ ...(await demoSample(scan)), jobId }),
+};
 
-    if (!job) {
-      return { jobId, status: 'COMPLETED', report: await demoReport(jobId, 'demo-api') };
-    }
+// ---- public API -----------------------------------------------------------------------------------------------
 
-    const status = demoStatus(job);
+const live = {
+  getTargets: () => request('/targets'),
 
-    if (status !== 'COMPLETED') {
-      return { jobId, status };
-    }
+  // Uploads a zip through a presigned S3 URL and returns its sourceKey for POST /scans.
+  uploadSource: async (file) => {
+    const { uploadUrl, sourceKey } = await request('/uploads', { method: 'POST', body: '{}' });
+    const res = await fetch(uploadUrl, { method: 'PUT', headers: { 'content-type': 'application/zip' }, body: file });
+    if (!res.ok) throw new ApiError(`Upload failed (${res.status})`, res.status);
+    return sourceKey;
+  },
 
-    return { jobId, status, report: await demoReport(jobId, job.targetId) };
-  }
+  createScan: (body) => request('/scans', { method: 'POST', body: JSON.stringify(body) }),
+  getScan: (jobId) => request(`/scans/${encodeURIComponent(jobId)}`),
 
-  return request(`/scans/${encodeURIComponent(jobId)}`);
+  listScans: (repoId, nextToken) => {
+    const qs = new URLSearchParams({ repoId, limit: '20' });
+    if (nextToken) qs.set('nextToken', nextToken);
+    return request(`/scans?${qs}`);
+  },
+
+  // The API returns a short-lived presigned S3 URL; the report itself is read from S3 directly.
+  getReport: async (jobId, scan) => {
+    const { url } = await request(`/scans/${encodeURIComponent(jobId)}/report?scan=${scan}`);
+    const res = await fetch(url);
+    if (!res.ok) throw new ApiError(`Could not read the report (${res.status})`, res.status);
+    return res.json();
+  },
+};
+
+async function impl() {
+  return (await isDemoMode()) ? demo : live;
 }
 
-export async function listScans() {
-  if (await isDemoMode()) {
-    const report = await demoReport('local-001', 'demo-api');
-
-    return [
-      {
-        jobId: report.jobId,
-        targetId: report.targetId,
-        status: 'COMPLETED',
-        summary: report.summary,
-        finishedAt: report.finishedAt,
-      },
-    ];
-  }
-
-  const body = await request('/scans');
-
-  return body.scans;
-}
+export const getTargets = async () => (await impl()).getTargets();
+export const uploadSource = async (file) => (await impl()).uploadSource(file);
+export const createScan = async (body) => (await impl()).createScan(body);
+export const getScan = async (jobId) => (await impl()).getScan(jobId);
+export const listScans = async (repoId, nextToken) => (await impl()).listScans(repoId, nextToken);
+export const getReport = async (jobId, scan) => (await impl()).getReport(jobId, scan);

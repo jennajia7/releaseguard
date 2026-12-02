@@ -68,3 +68,11 @@ output "test_api_url" {
   description = "The deployed test API (approved pentest target team-test-api)"
   value       = module.target.url
 }
+
+output "dashboard_url" {
+  value = module.site.url
+}
+
+output "dashboard_bucket_name" {
+  value = module.site.bucket_name
+}

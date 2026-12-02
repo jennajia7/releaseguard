@@ -1,0 +1,241 @@
+{
+  "jobId": "j_demo",
+  "scanType": "SAST",
+  "tool": "releaseguard-sast",
+  "toolVersion": "1.0.0",
+  "repoId": "web",
+  "commitSha": null,
+  "targetId": null,
+  "startedAt": "2026-12-02T20:46:52.368Z",
+  "finishedAt": "2026-12-02T20:46:52.373Z",
+  "durationMs": 5,
+  "verdict": "FAIL",
+  "counts": {
+    "HIGH": 25,
+    "MEDIUM": 9,
+    "LOW": 2,
+    "INFO": 0
+  },
+  "findings": [
+    {
+      "ruleId": "HARDCODED_SECRET",
+      "severity": "HIGH",
+      "title": "Hardcoded password",
+      "location": "vulnerable.js:7"
+    },
+    {
+      "ruleId": "HARDCODED_SECRET",
+      "severity": "HIGH",
+      "title": "Hardcoded API key",
+      "location": "vulnerable.js:8"
+    },
+    {
+      "ruleId": "HARDCODED_SECRET",
+      "severity": "HIGH",
+      "title": "Hardcoded secret key",
+      "location": "vulnerable.js:9"
+    },
+    {
+      "ruleId": "HARDCODED_SECRET",
+      "severity": "HIGH",
+      "title": "Hardcoded access token",
+      "location": "vulnerable.js:10"
+    },
+    {
+      "ruleId": "HARDCODED_SECRET",
+      "severity": "HIGH",
+      "title": "AWS Access Key ID",
+      "location": "vulnerable.js:11"
+    },
+    {
+      "ruleId": "HARDCODED_SECRET",
+      "severity": "HIGH",
+      "title": "AWS Secret Access Key",
+      "location": "vulnerable.js:12"
+    },
+    {
+      "ruleId": "HARDCODED_SECRET",
+      "severity": "HIGH",
+      "title": "GitHub personal access token",
+      "location": "vulnerable.js:13"
+    },
+    {
+      "ruleId": "SQL_INJECTION",
+      "severity": "HIGH",
+      "title": "String concatenation in SELECT query",
+      "location": "vulnerable.js:37"
+    },
+    {
+      "ruleId": "SQL_INJECTION",
+      "severity": "HIGH",
+      "title": "Template literal in SQL query",
+      "location": "vulnerable.js:41"
+    },
+    {
+      "ruleId": "NOSQL_INJECTION",
+      "severity": "HIGH",
+      "title": "Direct user input in MongoDB find()",
+      "location": "vulnerable.js:46"
+    },
+    {
+      "ruleId": "NOSQL_INJECTION",
+      "severity": "HIGH",
+      "title": "Direct user input in MongoDB findOne()",
+      "location": "vulnerable.js:50"
+    },
+    {
+      "ruleId": "NOSQL_INJECTION",
+      "severity": "HIGH",
+      "title": "Direct user input in MongoDB deleteOne()",
+      "location": "vulnerable.js:54"
+    },
+    {
+      "ruleId": "PATH_TRAVERSAL",
+      "severity": "HIGH",
+      "title": "User input directly in file operation",
+      "location": "vulnerable.js:59"
+    },
+    {
+      "ruleId": "PATH_TRAVERSAL",
+      "severity": "HIGH",
+      "title": "User input concatenated in file path",
+      "location": "vulnerable.js:63"
+    },
+    {
+      "ruleId": "PATH_TRAVERSAL",
+      "severity": "HIGH",
+      "title": "User input in path.join()",
+      "location": "vulnerable.js:67"
+    },
+    {
+      "ruleId": "PATH_TRAVERSAL",
+      "severity": "HIGH",
+      "title": "Path traversal sequence detected",
+      "location": "vulnerable.js:70"
+    },
+    {
+      "ruleId": "INSECURE_FUNCTION",
+      "severity": "HIGH",
+      "title": "Usage of exec()",
+      "location": "vulnerable.js:74"
+    },
+    {
+      "ruleId": "INSECURE_FUNCTION",
+      "severity": "HIGH",
+      "title": "Usage of execSync()",
+      "location": "vulnerable.js:78"
+    },
+    {
+      "ruleId": "INSECURE_FUNCTION",
+      "severity": "HIGH",
+      "title": "Usage of eval()",
+      "location": "vulnerable.js:82"
+    },
+    {
+      "ruleId": "INSECURE_FUNCTION",
+      "severity": "HIGH",
+      "title": "Usage of new Function()",
+      "location": "vulnerable.js:86"
+    },
+    {
+      "ruleId": "XSS",
+      "severity": "HIGH",
+      "title": "Dynamic innerHTML assignment",
+      "location": "vulnerable.js:97"
+    },
+    {
+      "ruleId": "XSS",
+      "severity": "HIGH",
+      "title": "Dynamic outerHTML assignment",
+      "location": "vulnerable.js:98"
+    },
+    {
+      "ruleId": "XSS",
+      "severity": "HIGH",
+      "title": "Usage of document.write()",
+      "location": "vulnerable.js:105"
+    },
+    {
+      "ruleId": "XSS",
+      "severity": "HIGH",
+      "title": "Usage of document.writeln()",
+      "location": "vulnerable.js:106"
+    },
+    {
+      "ruleId": "XSS",
+      "severity": "HIGH",
+      "title": "Usage of insertAdjacentHTML()",
+      "location": "vulnerable.js:107"
+    },
+    {
+      "ruleId": "HARDCODED_IP",
+      "severity": "MEDIUM",
+      "title": "Hardcoded IPv4 address",
+      "location": "vulnerable.js:16"
+    },
+    {
+      "ruleId": "HARDCODED_IP",
+      "severity": "MEDIUM",
+      "title": "Hardcoded IP with port",
+      "location": "vulnerable.js:17"
+    },
+    {
+      "ruleId": "INSECURE_RANDOM",
+      "severity": "MEDIUM",
+      "title": "Math.random() is not cryptographically secure",
+      "location": "vulnerable.js:20"
+    },
+    {
+      "ruleId": "INSECURE_RANDOM",
+      "severity": "MEDIUM",
+      "title": "Math.random() is not cryptographically secure",
+      "location": "vulnerable.js:21"
+    },
+    {
+      "ruleId": "INSECURE_RANDOM",
+      "severity": "MEDIUM",
+      "title": "Math.random() used for security-sensitive value",
+      "location": "vulnerable.js:21"
+    },
+    {
+      "ruleId": "WEAK_CRYPTO",
+      "severity": "MEDIUM",
+      "title": "MD5 hash usage",
+      "location": "vulnerable.js:24"
+    },
+    {
+      "ruleId": "WEAK_CRYPTO",
+      "severity": "MEDIUM",
+      "title": "SHA1 hash usage",
+      "location": "vulnerable.js:25"
+    },
+    {
+      "ruleId": "SENSITIVE_DATA_LOG",
+      "severity": "MEDIUM",
+      "title": "Logging password",
+      "location": "vulnerable.js:32"
+    },
+    {
+      "ruleId": "SENSITIVE_DATA_LOG",
+      "severity": "MEDIUM",
+      "title": "Logging sensitive token/key",
+      "location": "vulnerable.js:33"
+    },
+    {
+      "ruleId": "SECURITY_TODO",
+      "severity": "LOW",
+      "title": "Security-related TODO comment",
+      "location": "vulnerable.js:28"
+    },
+    {
+      "ruleId": "SECURITY_TODO",
+      "severity": "LOW",
+      "title": "HACK comment found",
+      "location": "vulnerable.js:29"
+    }
+  ],
+  "suppressed": {
+    "importPath": 0,
+    "weakCipherSubstring": 0
+  }
+}

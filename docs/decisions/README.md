@@ -16,3 +16,4 @@ something. Don't edit an accepted decision; write a new one that supersedes it.
 | 009 | [A GitHub upload triggers the SAST scan through an S3 event](009-upload-triggers-sast.md) |
 | 010 | [SAST-only environments run without a NAT gateway](010-sast-without-nat.md) |
 | 011 | [Course-provided pentest tester, Terraform-deployed target, per-worker egress](011-provided-pentest-tester.md) |
+| 012 | [Dashboard served by a Lambda from a private bucket, API key held server side](012-dashboard-without-cloudfront.md) |

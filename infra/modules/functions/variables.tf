@@ -73,3 +73,8 @@ variable "alert_topic_arn" {
 variable "max_scan_minutes" {
   type = number
 }
+
+variable "dashboard_url" {
+  description = "Dashboard URL for links in alert emails"
+  type        = string
+}

@@ -47,14 +47,31 @@ variable "github_token_secret_name" {
   default     = ""
 }
 
+variable "alert_emails" {
+  description = "Emails for pentest FAIL/WARNING alerts. Each address must click the confirmation email after apply."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for e in var.alert_emails : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))])
+    error_message = "Every alert_emails entry must be an email address."
+  }
+}
+
 variable "alert_email" {
-  description = "Email for pentest FAIL/WARNING alerts (confirm the subscription email after apply). Empty: no subscriber."
+  description = "Deprecated: one alert address. Use alert_emails; kept so existing terraform.tfvars files still work."
   type        = string
   default     = ""
 }
 
 variable "alarm_topic_arn" {
-  description = "SNS topic that CloudWatch alarms notify (the notify module's topic once it exists). Empty: no notifications."
+  description = "SNS topic that CloudWatch alarms notify. Empty: the alert topic (same subscribers as pentest alerts)."
   type        = string
   default     = ""
+}
+
+variable "dashboard_dev_origins" {
+  description = "Extra browser origins for presigned S3 URLs, e.g. [\"http://localhost:5173\"] for npm run dev"
+  type        = list(string)
+  default     = []
 }

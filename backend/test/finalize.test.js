@@ -47,3 +47,10 @@ test('alerts only on a completed pentest that found problems', () => {
   assert.equal(alertFor({ ...pentest, pentestStatus: 'ERROR' }), null);
   assert.equal(alertFor({ jobId: 'j2', sastStatus: 'COMPLETED', sastVerdict: 'FAIL' }), null, 'SAST failures block the merge instead');
 });
+
+test('the alert links to the job on the dashboard when its URL is known', () => {
+  const job = { jobId: 'j_1', pentestStatus: 'COMPLETED', pentestVerdict: 'FAIL', pentestReportKey: 'reports/j_1/pentest.json' };
+  assert.match(alertFor(job, { dashboardUrl: 'https://dash.example/' }).message, /^Open the report: https:\/\/dash\.example\/\?job=j_1$/m);
+  assert.doesNotMatch(alertFor(job).message, /Open the report/);
+  assert.match(alertFor(job).message, /Report file: reports\/j_1\/pentest.json/);
+});

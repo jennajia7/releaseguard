@@ -11,7 +11,7 @@ CS6620 project. Team: Yiyun Jia, Yuxi Chen, Yang Zhang.
 ## Architecture
 
 ```
-React (S3 + CloudFront) ──► API Gateway + Lambda ──► DynamoDB (job row)
+React (private S3 ◄ site λ) ─► API Gateway + Lambda ──► DynamoDB (job row)
 GitHub Actions ─► S3 upload ─► sourceUploaded λ ─────────┤
                                    ▼                     │ stream
                                  SQS ──► Dispatcher λ ──► ECS RunTask
@@ -36,7 +36,8 @@ More detail: [docs/architecture.md](docs/architecture.md). Decisions and their r
 | `infra/` | Terraform: network, data, queue, compute (+ `bootstrap/` for the state bucket) | Yiyun |
 | `backend/` | Lambda handlers (Node.js) and shared job logic | Yang, Chelsea |
 | `workers/` | Fargate scanner containers; SAST runs the course-provided scanner | Shared |
-| `frontend/` | React dashboard | Chelsea |
+| `dashboard/` | React dashboard (served by `infra/modules/site`, decision 012) | Chelsea |
+| `targets/` | The controlled test API, the only pentest target (`infra/modules/target`) | Shared |
 | `fixtures/` | Seeded vulnerable code and the approved test API | Shared |
 | `config/` | Approved pentest targets (single source for backend and workers) | Yiyun |
 | `docs/contracts/` | API, job schema, report schema, SQS message: **read before coding** | Everyone |
@@ -84,6 +85,7 @@ cd .. && make push-workers
 # 4. check both flows end to end (wait ~2 minutes after the first apply for the API key to propagate)
 (cd fixtures/vulnerable-sample && zip -qr /tmp/sample.zip .) && scripts/demo-scan.sh /tmp/sample.zip
 scripts/demo-pentest.sh                      # expect verdict FAIL, HIGH 1 / MEDIUM 3
+scripts/deploy-dashboard.sh                  # build and upload the dashboard; prints its URL
 
 # 5. GitHub commit statuses (optional): store a fine-grained token with "Commit statuses: Read and write"
 aws secretsmanager create-secret --name releaseguard-yourname/github-token --secret-string "$(pbpaste)"
@@ -110,7 +112,7 @@ Only the main-environment owner applies to the main (demo) account. See [CONTRIB
 |---|---|
 | AWS account owner | TBD |
 | API URL | TBD (`terraform output`) |
-| Dashboard URL | TBD |
+| Dashboard URL | TBD (`terraform output dashboard_url`) |
 
 ## How we work
 

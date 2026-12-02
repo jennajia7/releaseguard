@@ -11,3 +11,11 @@ output "api_functions" {
     }
   }
 }
+
+output "package" {
+  description = "The backend Lambda zip, for functions defined outside this module (the dashboard site)"
+  value = {
+    path = data.archive_file.backend.output_path
+    hash = data.archive_file.backend.output_base64sha256
+  }
+}

@@ -32,6 +32,8 @@ module "data" {
   source      = "./modules/data"
   name_prefix = var.name_prefix
   region      = var.region
+  # Browsers upload zips and read reports with presigned URLs, only from the dashboard (and dev servers).
+  cors_allowed_origins = concat([module.site.url], var.dashboard_dev_origins)
 }
 
 module "queue" {
@@ -59,7 +61,8 @@ module "compute" {
 module "notify" {
   source      = "./modules/notify"
   name_prefix = var.name_prefix
-  alert_email = var.alert_email
+  # alert_email is the older single-address setting; both are accepted.
+  alert_emails = distinct(compact(concat(var.alert_emails, [var.alert_email])))
 }
 
 module "functions" {
@@ -81,6 +84,7 @@ module "functions" {
   approved_targets_json     = local.approved_targets_json
   github_token_secret_name  = var.github_token_secret_name
   alert_topic_arn           = module.notify.topic_arn
+  dashboard_url             = module.site.url
   max_scan_minutes          = var.max_scan_minutes
 }
 
@@ -96,11 +100,19 @@ module "monitoring" {
   region                 = var.region
   cluster_name           = module.compute.cluster_name
   worker_log_group_names = module.compute.worker_log_group_names
-  function_names         = module.functions.function_names
+  function_names         = merge(module.functions.function_names, { dashboardSite = module.site.function_name })
   scan_queue_name        = module.queue.scan_queue_name
   dlq_name               = module.queue.dlq_name
-  alarm_topic_arn        = var.alarm_topic_arn
+  # Alarms go to the alert topic (and its email subscribers) unless another topic is set.
+  alarm_topic_arn = var.alarm_topic_arn != "" ? var.alarm_topic_arn : module.notify.topic_arn
 }
 
-# TODO (see docs/backlog.md):
-# module "frontend" - S3 + CloudFront with Origin Access Control
+module "site" {
+  source          = "./modules/site"
+  name_prefix     = var.name_prefix
+  region          = var.region
+  lambda_role_arn = data.aws_iam_role.lab.arn
+  package         = module.functions.package
+  api_url         = module.api.api_url
+  api_key         = module.api.dashboard_api_key
+}

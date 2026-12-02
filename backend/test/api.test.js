@@ -123,4 +123,5 @@ test('getReport presigns the requested scan report', async () => {
 test('scanUrlFor joins baseUrl and scanPath', () => {
   assert.equal(scanUrlFor({ baseUrl: 'https://api.test.example', scanPath: '/api/users' }), 'https://api.test.example/api/users');
   assert.equal(scanUrlFor({ baseUrl: 'https://api.test.example/' }), 'https://api.test.example/');
+  assert.equal(scanUrlFor({ baseUrl: 'https://api.test.example', scanPath: '/api/user?id=1' }), 'https://api.test.example/api/user?id=1');
 });

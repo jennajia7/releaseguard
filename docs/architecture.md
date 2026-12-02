@@ -4,7 +4,8 @@
 
 | Component | AWS service | Code |
 |---|---|---|
-| Dashboard | S3 + CloudFront | `frontend/` |
+| Dashboard | Private S3 + site Lambda behind an HTTP API (no CloudFront in Learner Lab, decision 012) | `dashboard/`, `backend/src/handlers/dashboardSite.js` |
+| Pentest target | Lambda + HTTP API | `targets/test-api`, `infra/modules/target` |
 | HTTP API | API Gateway + Lambda | `backend/src/handlers/{createScan,getScan,listScans,getReport,createUpload,listTargets}.js` |
 | Scan queue | SQS + DLQ | `infra/modules/queue` |
 | Dispatcher | Lambda (SQS trigger) | `backend/src/handlers/dispatcher.js` |

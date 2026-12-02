@@ -347,3 +347,119 @@ code {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ---- added for the pipeline dashboard (SAST / pentest / both) ---- */
+
+.badge-queued,
+.badge-dispatched {
+  background: #e8ecf1;
+  color: var(--muted);
+}
+
+.badge-timed_out {
+  background: #fbe3e0;
+  color: var(--fail);
+}
+
+.badge-running,
+.badge-dispatched {
+  background: #e1ecf7;
+  color: var(--info);
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.segmented button {
+  flex: 1;
+  padding: 8px 6px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: white;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.segmented button:last-child {
+  border-right: none;
+}
+
+.segmented button.selected {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.field > span {
+  font-weight: 600;
+}
+
+input {
+  padding: 8px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 15px;
+  min-width: 0;
+}
+
+input[type='file'] {
+  padding: 6px 0;
+  border: none;
+}
+
+input.compact {
+  width: 140px;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+
+.card > button.primary {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.scan-progress {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.steps {
+  flex-wrap: wrap;
+}
+
+.tile-high span {
+  color: var(--fail);
+}
+
+.tile-medium span {
+  color: var(--warning);
+}
+
+.tile-low span,
+.tile-info span {
+  color: var(--info);
+}
+
+.severity-low,
+.severity-info {
+  color: var(--info);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}

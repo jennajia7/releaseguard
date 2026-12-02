@@ -202,6 +202,10 @@ resource "aws_api_gateway_gateway_response" "cors" {
     "gatewayresponse.header.Access-Control-Allow-Origin"  = "'*'"
     "gatewayresponse.header.Access-Control-Allow-Headers" = "'content-type,x-api-key'"
   }
+  # API Gateway's own default body; stated here so plans do not keep removing it.
+  response_templates = {
+    "application/json" = "{\"message\":$context.error.messageString}"
+  }
 }
 
 resource "aws_api_gateway_api_key" "ci" {
@@ -228,4 +232,32 @@ resource "aws_api_gateway_usage_plan_key" "ci" {
   key_id        = aws_api_gateway_api_key.ci.id
   key_type      = "API_KEY"
   usage_plan_id = aws_api_gateway_usage_plan.ci.id
+}
+
+# The dashboard has its own key and usage plan, so its traffic is metered and throttled apart from CI.
+# Only the dashboard site Lambda holds this key (decision 012); browsers never see it.
+resource "aws_api_gateway_api_key" "dashboard" {
+  name = "${var.name_prefix}-dashboard"
+}
+
+resource "aws_api_gateway_usage_plan" "dashboard" {
+  name = "${var.name_prefix}-dashboard"
+  api_stages {
+    api_id = aws_api_gateway_rest_api.main.id
+    stage  = aws_api_gateway_stage.v1.stage_name
+  }
+  throttle_settings {
+    rate_limit  = 10
+    burst_limit = 20
+  }
+  quota_settings {
+    limit  = 20000
+    period = "DAY"
+  }
+}
+
+resource "aws_api_gateway_usage_plan_key" "dashboard" {
+  key_id        = aws_api_gateway_api_key.dashboard.id
+  key_type      = "API_KEY"
+  usage_plan_id = aws_api_gateway_usage_plan.dashboard.id
 }

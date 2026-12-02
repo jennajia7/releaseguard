@@ -2,7 +2,8 @@
 
 > **Historical (milestone 1).** This slice is now part of the Terraform pipeline (decision 011): the worker is
 > `workers/pentest/src/worker.js`, the target is `infra/modules/target`, and scans start with `POST /scans`
-> (`scripts/demo-pentest.sh`). The `rg-*` resources below were built by hand in one account and are not managed
+> (`scripts/demo-pentest.sh`). The dashboard is `infra/modules/site` (decision 012), deployed with
+> `scripts/deploy-dashboard.sh`. The `rg-*` resources below were built by hand in one account and are not managed
 > by Terraform.
 
 Last updated: 2026-12-01

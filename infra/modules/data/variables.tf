@@ -12,7 +12,6 @@ variable "source_retention_days" {
 }
 
 variable "cors_allowed_origins" {
-  description = "TODO: restrict to the CloudFront domain once the frontend module exists"
+  description = "Origins allowed to use presigned upload/report URLs from a browser (the dashboard)"
   type        = list(string)
-  default     = ["*"]
 }

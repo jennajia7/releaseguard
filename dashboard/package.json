@@ -2,7 +2,7 @@
   "name": "releaseguard-dashboard",
   "version": "0.1.0",
   "private": true,
-  "description": "ReleaseGuard pentest dashboard: pick an approved target, start a scan, watch status, read the report",
+  "description": "ReleaseGuard dashboard: start SAST, pentest or both, follow the job, read the reports",
   "type": "module",
   "scripts": {
     "dev": "vite",
